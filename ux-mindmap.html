@@ -1,0 +1,1626 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Maya's UX & Web Design Mindmap</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=DM+Sans:wght@300;400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      body {
+        background: #fef9fa;
+        font-family: "DM Sans", sans-serif;
+        min-height: 100vh;
+        overflow-x: hidden;
+      }
+
+      .top-bar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        z-index: 100;
+        background: white;
+        border-bottom: 2px solid #f2c4ce;
+        padding: 12px 24px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+      .top-title {
+        font-family: "Playfair Display", serif;
+        font-style: italic;
+        font-size: 15px;
+        color: #8b4d61;
+      }
+      .legend {
+        display: flex;
+        gap: 16px;
+        align-items: center;
+      }
+      .legend-item {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 11px;
+        color: #555;
+      }
+      .leg-dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 3px;
+      }
+      .hint {
+        font-size: 10px;
+        color: #bbb;
+      }
+
+      .map-wrap {
+        padding-top: 70px;
+        width: 100%;
+        overflow: auto;
+        min-height: 100vh;
+        display: flex;
+        align-items: flex-start;
+        justify-content: center;
+        padding-bottom: 60px;
+      }
+      .map-container {
+        position: relative;
+        width: 1500px;
+        min-height: 1200px;
+        margin: 40px auto;
+      }
+
+      svg.connectors {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+        z-index: 0;
+      }
+
+      .trunk {
+        position: absolute;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #c97a8f, #8b4d61);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        box-shadow: 0 8px 32px rgba(139, 77, 97, 0.3);
+        z-index: 10;
+        cursor: default;
+        width: 190px;
+        height: 190px;
+      }
+      .trunk-text {
+        font-family: "Playfair Display", serif;
+        font-style: italic;
+        font-size: 12px;
+        color: white;
+        line-height: 1.4;
+        padding: 12px;
+      }
+
+      .branch-node {
+        position: absolute;
+        z-index: 10;
+        cursor: pointer;
+        transition: transform 0.2s;
+      }
+      .branch-node:hover {
+        transform: scale(1.05);
+      }
+      .branch-box {
+        border-radius: 14px;
+        padding: 10px 14px;
+        text-align: center;
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+        min-width: 130px;
+        max-width: 155px;
+      }
+      .branch-num {
+        font-size: 10px;
+        font-weight: 600;
+        letter-spacing: 2px;
+        margin-bottom: 4px;
+        opacity: 0.8;
+      }
+      .branch-label {
+        font-size: 11px;
+        font-weight: 600;
+        line-height: 1.3;
+      }
+      .branch-badge {
+        font-size: 8px;
+        margin-top: 5px;
+        padding: 2px 7px;
+        border-radius: 100px;
+        display: inline-block;
+        font-weight: 600;
+      }
+
+      .b-green {
+        background: #5b8a6f;
+        color: white;
+      }
+      .b-purple {
+        background: #7b5ea7;
+        color: white;
+      }
+      .b-pink {
+        background: #c97a8f;
+        color: white;
+      }
+      .badge-w {
+        background: rgba(255, 255, 255, 0.25);
+        color: white;
+      }
+
+      .sub-node {
+        position: absolute;
+        z-index: 8;
+        cursor: pointer;
+        transition: transform 0.2s;
+      }
+      .sub-node:hover {
+        transform: scale(1.04);
+      }
+      .sub-box {
+        border-radius: 10px;
+        padding: 7px 11px;
+        text-align: center;
+        box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+        min-width: 108px;
+        max-width: 128px;
+        border: 1.5px solid;
+      }
+      .sub-label {
+        font-size: 9.5px;
+        font-weight: 500;
+        line-height: 1.3;
+      }
+      .sub-status {
+        font-size: 7.5px;
+        margin-top: 3px;
+        font-weight: 600;
+      }
+
+      .s-green {
+        background: #eaf4ee;
+        border-color: #5b8a6f;
+        color: #2d5940;
+      }
+      .s-green .sub-status {
+        color: #5b8a6f;
+      }
+      .s-purple {
+        background: #f0ebf8;
+        border-color: #7b5ea7;
+        color: #3d2c6b;
+      }
+      .s-purple .sub-status {
+        color: #7b5ea7;
+      }
+      .s-pink {
+        background: #fdf0f3;
+        border-color: #c97a8f;
+        color: #8b4d61;
+      }
+      .s-pink .sub-status {
+        color: #c97a8f;
+      }
+      .s-red {
+        background: #fdecea;
+        border-color: #c0392b;
+        color: #7b1a12;
+      }
+      .s-red .sub-status {
+        color: #c0392b;
+      }
+
+      /* PANEL */
+      .detail-panel {
+        position: fixed;
+        right: -400px;
+        top: 60px;
+        width: 360px;
+        height: calc(100vh - 60px);
+        background: white;
+        border-left: 2px solid #f2c4ce;
+        z-index: 200;
+        transition: right 0.3s ease;
+        overflow-y: auto;
+        padding: 24px 20px;
+      }
+      .detail-panel.open {
+        right: 0;
+      }
+      .panel-close {
+        position: absolute;
+        top: 14px;
+        right: 14px;
+        background: #f2c4ce;
+        border: none;
+        border-radius: 50%;
+        width: 28px;
+        height: 28px;
+        cursor: pointer;
+        font-size: 14px;
+        color: #8b4d61;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .panel-tag {
+        font-size: 9px;
+        letter-spacing: 3px;
+        text-transform: uppercase;
+        color: #c97a8f;
+        margin-bottom: 6px;
+      }
+      .panel-title {
+        font-family: "Playfair Display", serif;
+        font-size: 18px;
+        color: #8b4d61;
+        margin-bottom: 4px;
+        line-height: 1.3;
+        padding-right: 32px;
+      }
+      .panel-desc {
+        font-size: 12px;
+        color: #888;
+        line-height: 1.6;
+        margin-bottom: 16px;
+        padding-bottom: 16px;
+        border-bottom: 1px solid #f2c4ce;
+      }
+      .panel-section-title {
+        font-size: 10px;
+        letter-spacing: 2px;
+        text-transform: uppercase;
+        color: #c97a8f;
+        margin-bottom: 8px;
+        margin-top: 14px;
+      }
+      .checklist {
+        list-style: none;
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+      }
+      .check-item {
+        display: flex;
+        align-items: flex-start;
+        gap: 8px;
+        padding: 5px 0;
+        border-bottom: 1px solid #fdf0f3;
+        cursor: pointer;
+      }
+      .check-item:last-child {
+        border-bottom: none;
+      }
+      .check-box {
+        width: 16px;
+        height: 16px;
+        border-radius: 4px;
+        border: 1.5px solid #e8a0b0;
+        flex-shrink: 0;
+        margin-top: 1px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 10px;
+        color: white;
+        transition: all 0.15s;
+      }
+      .check-item.done .check-box {
+        background: #5b8a6f;
+        border-color: #5b8a6f;
+      }
+      .check-item.done .check-label {
+        text-decoration: line-through;
+        opacity: 0.45;
+      }
+      .check-label {
+        font-size: 12px;
+        color: #333;
+        line-height: 1.4;
+        flex: 1;
+      }
+      .unlock-box {
+        margin-top: 10px;
+        padding: 9px 12px;
+        background: #fdecea;
+        border-left: 3px solid #c0392b;
+        border-radius: 6px;
+        font-size: 11px;
+        color: #c0392b;
+        line-height: 1.5;
+      }
+      .resource-card {
+        padding: 10px 12px;
+        background: #fdf0f3;
+        border-radius: 8px;
+        margin-bottom: 8px;
+      }
+      .resource-card-label {
+        font-size: 8px;
+        letter-spacing: 2px;
+        text-transform: uppercase;
+        color: #c97a8f;
+        margin-bottom: 5px;
+      }
+      .resource-card-content {
+        font-size: 11px;
+        color: #444;
+        line-height: 1.6;
+      }
+      .resource-card-content li {
+        margin-left: 10px;
+        margin-bottom: 2px;
+      }
+
+      .progress-bar-wrap {
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        z-index: 100;
+        background: white;
+        border-top: 1px solid #f2c4ce;
+        padding: 8px 24px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      .progress-label {
+        font-size: 11px;
+        color: #c97a8f;
+        font-weight: 600;
+        white-space: nowrap;
+      }
+      .progress-bar {
+        flex: 1;
+        height: 5px;
+        background: #f2c4ce;
+        border-radius: 100px;
+        overflow: hidden;
+      }
+      .progress-fill {
+        height: 100%;
+        background: linear-gradient(90deg, #c97a8f, #7b5ea7);
+        border-radius: 100px;
+        transition: width 0.4s ease;
+        width: 0%;
+      }
+      .progress-pct {
+        font-size: 11px;
+        color: #888;
+        white-space: nowrap;
+      }
+    </style>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="top-bar">
+      <div class="top-title">Maya's UX & Web Design Mindmap ✿</div>
+      <div class="legend">
+        <div class="legend-item">
+          <div class="leg-dot" style="background: #5b8a6f"></div>
+          Learn now
+        </div>
+        <div class="legend-item">
+          <div class="leg-dot" style="background: #c97a8f"></div>
+          Added from UX roadmap
+        </div>
+        <div class="legend-item">
+          <div class="leg-dot" style="background: #7b5ea7"></div>
+          Awareness now
+        </div>
+        <div class="legend-item">
+          <div class="leg-dot" style="background: #c0392b"></div>
+          Unlock later
+        </div>
+      </div>
+      <div class="hint">Click any node to explore</div>
+    </div>
+    <div class="links-to-pages">
+      <a href="/"><h3>Back</h3></a>
+    </div>
+    <div class="map-wrap">
+      <div class="map-container" id="mapContainer">
+        <svg class="connectors" id="svgLines"></svg>
+
+        <!-- TRUNK -->
+        <div class="trunk" id="trunk">
+          <div class="trunk-text">UX &<br />Conversion<br />Design for<br />Ecommerce</div>
+        </div>
+
+        <!-- BRANCHES -->
+        <div class="branch-node" id="b1" data-branch="1">
+          <div class="branch-box b-green">
+            <div class="branch-num">01</div>
+            <div class="branch-label">Visual Design Foundations</div>
+            <div class="branch-badge badge-w">Start Here</div>
+          </div>
+        </div>
+
+        <div class="branch-node" id="b2" data-branch="2">
+          <div class="branch-box b-green">
+            <div class="branch-num">02</div>
+            <div class="branch-label">Human Decision Making</div>
+            <div class="branch-badge badge-w">Priority</div>
+          </div>
+        </div>
+
+        <div class="branch-node" id="b3" data-branch="3">
+          <div class="branch-box b-green">
+            <div class="branch-num">03</div>
+            <div class="branch-label">Figma & Wireframing</div>
+            <div class="branch-badge badge-w">Primary Tool</div>
+          </div>
+        </div>
+
+        <div class="branch-node" id="b4" data-branch="4">
+          <div class="branch-box b-green">
+            <div class="branch-num">04</div>
+            <div class="branch-label">UX Best Practices</div>
+            <div class="branch-badge badge-w">Priority</div>
+          </div>
+        </div>
+
+        <div class="branch-node" id="b5" data-branch="5">
+          <div class="branch-box b-green">
+            <div class="branch-num">05</div>
+            <div class="branch-label">Ecommerce UX & User Journey</div>
+            <div class="branch-badge badge-w">Primary Skill</div>
+          </div>
+        </div>
+
+        <div class="branch-node" id="b6" data-branch="6">
+          <div class="branch-box b-pink">
+            <div class="branch-num">06</div>
+            <div class="branch-label">Behaviour Change & Conversion</div>
+            <div class="branch-badge badge-w">From UX Roadmap</div>
+          </div>
+        </div>
+
+        <div class="branch-node" id="b7" data-branch="7">
+          <div class="branch-box b-purple">
+            <div class="branch-num">07</div>
+            <div class="branch-label">Measuring & Testing</div>
+            <div class="branch-badge badge-w">Awareness Now</div>
+          </div>
+        </div>
+
+        <!-- B1 SUBS -->
+        <div class="sub-node" id="s1a" data-parent="1" data-sub="1a">
+          <div class="sub-box s-green">
+            <div class="sub-label">Visual Hierarchy</div>
+            <div class="sub-status">Now ●</div>
+          </div>
+        </div>
+        <div class="sub-node" id="s1b" data-parent="1" data-sub="1b">
+          <div class="sub-box s-green">
+            <div class="sub-label">Layout & Composition</div>
+            <div class="sub-status">Now ●</div>
+          </div>
+        </div>
+        <div class="sub-node" id="s1c" data-parent="1" data-sub="1c">
+          <div class="sub-box s-green">
+            <div class="sub-label">Typography</div>
+            <div class="sub-status">Now ●</div>
+          </div>
+        </div>
+        <div class="sub-node" id="s1d" data-parent="1" data-sub="1d">
+          <div class="sub-box s-green">
+            <div class="sub-label">Colour Theory</div>
+            <div class="sub-status">Now ●</div>
+          </div>
+        </div>
+        <div class="sub-node" id="s1e" data-parent="1" data-sub="1e">
+          <div class="sub-box s-green">
+            <div class="sub-label">Spacing & Whitespace</div>
+            <div class="sub-status">Now ●</div>
+          </div>
+        </div>
+        <div class="sub-node" id="s1f" data-parent="1" data-sub="1f">
+          <div class="sub-box s-green">
+            <div class="sub-label">Mobile First Design</div>
+            <div class="sub-status">Now ●</div>
+          </div>
+        </div>
+
+        <!-- B2 SUBS -->
+        <div class="sub-node" id="s2a" data-parent="2" data-sub="2a">
+          <div class="sub-box s-green">
+            <div class="sub-label">BJ Fogg Behaviour Model</div>
+            <div class="sub-status">Now ●</div>
+          </div>
+        </div>
+        <div class="sub-node" id="s2b" data-parent="2" data-sub="2b">
+          <div class="sub-box s-green">
+            <div class="sub-label">CREATE Action Funnel</div>
+            <div class="sub-status">Now ●</div>
+          </div>
+        </div>
+        <div class="sub-node" id="s2c" data-parent="2" data-sub="2c">
+          <div class="sub-box s-green">
+            <div class="sub-label">Persuasive Technology</div>
+            <div class="sub-status">Now ●</div>
+          </div>
+        </div>
+        <div class="sub-node" id="s2d" data-parent="2" data-sub="2d">
+          <div class="sub-box s-green">
+            <div class="sub-label">Behavioural Economics</div>
+            <div class="sub-status">Now ●</div>
+          </div>
+        </div>
+
+        <!-- B3 SUBS -->
+        <div class="sub-node" id="s3a" data-parent="3" data-sub="3a">
+          <div class="sub-box s-green">
+            <div class="sub-label">Figma Basics</div>
+            <div class="sub-status">Now ●</div>
+          </div>
+        </div>
+        <div class="sub-node" id="s3b" data-parent="3" data-sub="3b">
+          <div class="sub-box s-green">
+            <div class="sub-label">Wireframing in Figma</div>
+            <div class="sub-status">Now ●</div>
+          </div>
+        </div>
+        <div class="sub-node" id="s3c" data-parent="3" data-sub="3c">
+          <div class="sub-box s-green">
+            <div class="sub-label">UI Design in Figma</div>
+            <div class="sub-status">Now ●</div>
+          </div>
+        </div>
+        <div class="sub-node" id="s3d" data-parent="3" data-sub="3d">
+          <div class="sub-box s-green">
+            <div class="sub-label">Prototyping</div>
+            <div class="sub-status">Now ●</div>
+          </div>
+        </div>
+
+        <!-- B4 SUBS -->
+        <div class="sub-node" id="s4a" data-parent="4" data-sub="4a">
+          <div class="sub-box s-green">
+            <div class="sub-label">Getting User Attention</div>
+            <div class="sub-status">Now ●</div>
+          </div>
+        </div>
+        <div class="sub-node" id="s4b" data-parent="4" data-sub="4b">
+          <div class="sub-box s-green">
+            <div class="sub-label">Positive Intuitive Reaction</div>
+            <div class="sub-status">Now ●</div>
+          </div>
+        </div>
+        <div class="sub-node" id="s4c" data-parent="4" data-sub="4c">
+          <div class="sub-box s-green">
+            <div class="sub-label">Reducing Friction</div>
+            <div class="sub-status">Now ●</div>
+          </div>
+        </div>
+        <div class="sub-node" id="s4d" data-parent="4" data-sub="4d">
+          <div class="sub-box s-green">
+            <div class="sub-label">Design Critique</div>
+            <div class="sub-status">Now ●</div>
+          </div>
+        </div>
+
+        <!-- B5 SUBS -->
+        <div class="sub-node" id="s5a" data-parent="5" data-sub="5a">
+          <div class="sub-box s-green">
+            <div class="sub-label">User Journey Mapping</div>
+            <div class="sub-status">Now ●</div>
+          </div>
+        </div>
+        <div class="sub-node" id="s5b" data-parent="5" data-sub="5b">
+          <div class="sub-box s-green">
+            <div class="sub-label">Ecommerce UX Patterns</div>
+            <div class="sub-status">Now ●</div>
+          </div>
+        </div>
+        <div class="sub-node" id="s5c" data-parent="5" data-sub="5c">
+          <div class="sub-box s-green">
+            <div class="sub-label">Homepage UX Structure</div>
+            <div class="sub-status">First Deliverable ●</div>
+          </div>
+        </div>
+        <div class="sub-node" id="s5d" data-parent="5" data-sub="5d">
+          <div class="sub-box s-green">
+            <div class="sub-label">Product Page UX</div>
+            <div class="sub-status">Now ●</div>
+          </div>
+        </div>
+        <div class="sub-node" id="s5e" data-parent="5" data-sub="5e">
+          <div class="sub-box s-green">
+            <div class="sub-label">Checkout Flow UX</div>
+            <div class="sub-status">Now ●</div>
+          </div>
+        </div>
+
+        <!-- B6 SUBS -->
+        <div class="sub-node" id="s6a" data-parent="6" data-sub="6a">
+          <div class="sub-box s-pink">
+            <div class="sub-label">Behaviour Change Strategies</div>
+            <div class="sub-status">Now ●</div>
+          </div>
+        </div>
+        <div class="sub-node" id="s6b" data-parent="6" data-sub="6b">
+          <div class="sub-box s-pink">
+            <div class="sub-label">Creating Urgency to Act</div>
+            <div class="sub-status">Now ●</div>
+          </div>
+        </div>
+        <div class="sub-node" id="s6c" data-parent="6" data-sub="6c">
+          <div class="sub-box s-pink">
+            <div class="sub-label">Avoiding Cognitive Overhead</div>
+            <div class="sub-status">Now ●</div>
+          </div>
+        </div>
+        <div class="sub-node" id="s6d" data-parent="6" data-sub="6d">
+          <div class="sub-box s-pink">
+            <div class="sub-label">Social Proof in Design</div>
+            <div class="sub-status">Now ●</div>
+          </div>
+        </div>
+
+        <!-- B7 SUBS -->
+        <div class="sub-node" id="s7a" data-parent="7" data-sub="7a">
+          <div class="sub-box s-purple">
+            <div class="sub-label">A/B Testing Basics</div>
+            <div class="sub-status">Awareness ●</div>
+          </div>
+        </div>
+        <div class="sub-node" id="s7b" data-parent="7" data-sub="7b">
+          <div class="sub-box s-red">
+            <div class="sub-label">Multivariate Testing</div>
+            <div class="sub-status">Unlock Later 🔒</div>
+          </div>
+        </div>
+        <div class="sub-node" id="s7c" data-parent="7" data-sub="7c">
+          <div class="sub-box s-purple">
+            <div class="sub-label">Conversion Rate Metrics</div>
+            <div class="sub-status">Awareness ●</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- DETAIL PANEL -->
+    <div class="detail-panel" id="detailPanel">
+      <button class="panel-close" onclick="closePanel()">✕</button>
+      <div id="panelContent"></div>
+    </div>
+
+    <div class="progress-bar-wrap">
+      <div class="progress-label">Roadmap Progress</div>
+      <div class="progress-bar"><div class="progress-fill" id="progFill"></div></div>
+      <div class="progress-pct" id="progPct">0%</div>
+    </div>
+
+    <script>
+      const BRANCH_DATA = {
+        1: {
+          title: "Visual Design Foundations",
+          tag: "Branch 01",
+          color: "#5B8A6F",
+          desc: "Before designing anything you need to see like a designer. This branch covers the core visual principles that make a website look credible, intentional, and easy to navigate. Every page you ever design starts here.",
+        },
+        2: {
+          title: "Human Decision Making",
+          tag: "Branch 02",
+          color: "#5B8A6F",
+          desc: "Understanding how people make decisions is the foundation of conversion design. This branch covers the behavioural frameworks that explain why people act or don't act — and how to design experiences around those patterns.",
+        },
+        3: {
+          title: "Figma & Wireframing",
+          tag: "Branch 03",
+          color: "#5B8A6F",
+          desc: "Figma is your primary design tool. This branch takes you from zero to building real wireframes and UI designs for ecommerce pages. Everything you design for clients starts here.",
+        },
+        4: {
+          title: "UX Best Practices",
+          tag: "Branch 04",
+          color: "#5B8A6F",
+          desc: "The principles that separate a website people bounce off from one they stay on and buy from. These are the practical rules of conversion-centred design — directly applicable to every ecommerce page you build.",
+        },
+        5: {
+          title: "Ecommerce UX & User Journey",
+          tag: "Branch 05",
+          color: "#5B8A6F",
+          desc: "Your most important applied branch. This is where everything comes together in the context of real ecommerce pages — mapping how a customer moves from landing to purchase and designing every step of that journey to convert.",
+        },
+        6: {
+          title: "Behaviour Change & Conversion",
+          tag: "Branch 06",
+          color: "#C97A8F",
+          desc: "Added from the UX roadmap. These are the specific strategies for designing experiences that change behaviour — making someone go from browsing to buying. Directly feeds your CRO audit offer.",
+        },
+        7: {
+          title: "Measuring & Testing",
+          tag: "Branch 07",
+          color: "#7B5EA7",
+          desc: "Build awareness now — go deep once you have clients. This branch covers how to measure whether your design decisions are actually working and how to test improvements systematically.",
+        },
+      };
+
+      const SUB_DATA = {
+        "1a": {
+          title: "Visual Hierarchy",
+          status: "Learn Now",
+          statusColor: "#5B8A6F",
+          items: [
+            "What the eye sees first on a page",
+            "Using size, weight and contrast to direct attention",
+            "F-pattern and Z-pattern reading behaviour",
+            "Hierarchy in headlines, subheads and body copy",
+            "How hierarchy guides a visitor toward action",
+          ],
+          resources: {
+            searches: [
+              "visual hierarchy web design beginner",
+              "visual hierarchy ecommerce",
+              "how to direct eye movement on a webpage",
+            ],
+            creators: ["Flux Academy — visual hierarchy", "DesignCourse — YouTube"],
+            tools: [
+              "Figma — practice layouts",
+              "canva.com/learn — design basics",
+              "Nielsen Norman Group articles",
+            ],
+          },
+        },
+        "1b": {
+          title: "Layout & Composition",
+          status: "Learn Now",
+          statusColor: "#5B8A6F",
+          items: [
+            "Grid systems and how they work",
+            "Rule of thirds in web layouts",
+            "Section-based layout thinking",
+            "Above vs below the fold decisions",
+            "Balancing elements across a page",
+          ],
+          resources: {
+            searches: [
+              "web design layout principles beginner",
+              "grid system web design",
+              "composition rules for websites",
+            ],
+            creators: ["Flux Academy", "DesignCourse"],
+            tools: ["Figma grid templates", "land-book.com — layout inspiration"],
+          },
+        },
+        "1c": {
+          title: "Typography",
+          status: "Learn Now",
+          statusColor: "#5B8A6F",
+          items: [
+            "Serif vs sans-serif and when to use each",
+            "Font pairing principles",
+            "Type scale and hierarchy",
+            "Line height and letter spacing",
+            "How typography builds brand personality",
+          ],
+          resources: {
+            searches: [
+              "typography web design beginner",
+              "how to pair fonts",
+              "font choices for ecommerce brands",
+            ],
+            creators: ["Flux Academy — typography", "Figma tutorials — type styles"],
+            tools: ["fonts.google.com — free fonts", "fontpair.co — pairing tool", "typescale.com"],
+          },
+        },
+        "1d": {
+          title: "Colour Theory",
+          status: "Learn Now",
+          statusColor: "#5B8A6F",
+          items: [
+            "Colour psychology — what colours communicate",
+            "Contrast and accessibility basics",
+            "Building a brand colour palette",
+            "Using colour to create trust vs urgency",
+            "Colour in ecommerce — skincare and beauty norms",
+          ],
+          resources: {
+            searches: [
+              "colour theory web design",
+              "colour psychology ecommerce",
+              "how to build a brand colour palette",
+            ],
+            creators: ["Flux Academy", "DesignCourse — colour theory"],
+            tools: ["coolors.co — palette generator", "colorhunt.co", "Adobe Color — color wheel"],
+          },
+        },
+        "1e": {
+          title: "Spacing & Whitespace",
+          status: "Learn Now",
+          statusColor: "#5B8A6F",
+          items: [
+            "What whitespace does for conversion",
+            "Padding vs margin basics",
+            "Section spacing on ecommerce pages",
+            "How cluttered design loses customers",
+            "Breathing room as a trust signal",
+          ],
+          resources: {
+            searches: [
+              "whitespace web design conversion",
+              "spacing principles UI design",
+              "how to use whitespace effectively",
+            ],
+            creators: ["Flux Academy", "Wes McDowell — clean design"],
+            tools: [
+              "Figma spacing tools",
+              "Hemingway App equivalent for design — eyeballing critique",
+            ],
+          },
+        },
+        "1f": {
+          title: "Mobile First Design",
+          status: "Learn Now",
+          statusColor: "#5B8A6F",
+          items: [
+            "Why mobile first matters for ecommerce",
+            "Designing for thumb reach and small screens",
+            "Stacking layouts for mobile",
+            "Touch targets and button sizing",
+            "Testing designs on mobile in Figma",
+          ],
+          resources: {
+            searches: [
+              "mobile first web design beginner",
+              "designing for mobile ecommerce",
+              "responsive design basics Figma",
+            ],
+            creators: ["Flux Academy — responsive design", "Wes McDowell"],
+            tools: [
+              "Figma — mobile frames",
+              "Google Mobile Friendly Test",
+              "Chrome DevTools mobile view",
+            ],
+          },
+        },
+        "2a": {
+          title: "BJ Fogg Behaviour Model",
+          status: "Learn Now",
+          statusColor: "#5B8A6F",
+          items: [
+            "Motivation, ability and prompt — the three elements",
+            "How to design prompts that trigger action",
+            "Reducing the effort required to act",
+            "Timing prompts for maximum impact",
+            "Applying the model to ecommerce CTAs",
+          ],
+          resources: {
+            searches: [
+              "BJ Fogg behavior model design",
+              "fogg behavior model web design",
+              "motivation ability trigger conversion",
+            ],
+            creators: ["Wes McDowell — conversion psychology", "NNGroup — YouTube"],
+            tools: ["behaviourmodel.org", "copyhackers.com — psychology articles"],
+          },
+        },
+        "2b": {
+          title: "CREATE Action Funnel",
+          status: "Learn Now",
+          statusColor: "#5B8A6F",
+          items: [
+            "The six stages of the CREATE funnel",
+            "Cue, Reaction, Evaluation, Ability, Timing, Experience",
+            "How each stage maps to a page section",
+            "Designing for each stage of the funnel",
+            "Where most ecommerce pages lose customers in the funnel",
+          ],
+          resources: {
+            searches: [
+              "CREATE action funnel UX",
+              "persuasive design funnel",
+              "conversion funnel design principles",
+            ],
+            creators: ["NNGroup — YouTube", "ConversionXL blog"],
+            tools: ["cxl.com — free conversion articles"],
+          },
+        },
+        "2c": {
+          title: "Persuasive Technology",
+          status: "Learn Now",
+          statusColor: "#5B8A6F",
+          items: [
+            "What persuasive technology means in design",
+            "Nudge theory applied to web design",
+            "How interfaces guide decisions without force",
+            "Defaults and choice architecture",
+            "Ethical persuasion vs dark patterns",
+          ],
+          resources: {
+            searches: [
+              "persuasive technology web design",
+              "nudge theory UX",
+              "choice architecture ecommerce",
+            ],
+            creators: ["NNGroup", "Dan Ariely — behavioural economics talks"],
+            tools: ["Nielsen Norman Group — nngroup.com/articles"],
+          },
+        },
+        "2d": {
+          title: "Behavioural Economics",
+          status: "Learn Now",
+          statusColor: "#5B8A6F",
+          items: [
+            "Loss aversion in purchase decisions",
+            "Anchoring and price perception",
+            "Social proof as decision shortcut",
+            "Scarcity and urgency effects on buying",
+            "How cognitive biases affect ecommerce conversion",
+          ],
+          resources: {
+            searches: [
+              "behavioural economics ecommerce",
+              "cognitive biases conversion design",
+              "loss aversion web design",
+            ],
+            creators: ["ConversionXL — YouTube", "Wes McDowell"],
+            tools: ["cxl.com", "predictablyirrational.com — Dan Ariely"],
+          },
+        },
+        "3a": {
+          title: "Figma Basics",
+          status: "Learn Now",
+          statusColor: "#5B8A6F",
+          items: [
+            "Frames, layers and groups",
+            "Shapes, text and image tools",
+            "Auto layout basics",
+            "Components and reusable elements",
+            "Organising files and pages",
+          ],
+          resources: {
+            searches: [
+              "Figma beginner tutorial 2025",
+              "Figma crash course for beginners",
+              "Figma basics web design",
+            ],
+            creators: [
+              "Flux Academy — Figma course",
+              "Bring Your Own Laptop — Figma",
+              "Mizko — Figma tutorials",
+            ],
+            tools: [
+              "figma.com — free to start",
+              "Figma Community — free templates",
+              "YouTube — Figma in 1 hour",
+            ],
+          },
+        },
+        "3b": {
+          title: "Wireframing in Figma",
+          status: "Learn Now",
+          statusColor: "#5B8A6F",
+          items: [
+            "What a wireframe is and why it comes before design",
+            "Low fidelity vs high fidelity wireframes",
+            "Wireframing a homepage layout",
+            "Placing copy placeholders in wireframes",
+            "Using wireframes to present ideas to your developer",
+          ],
+          resources: {
+            searches: [
+              "how to wireframe in Figma",
+              "Figma wireframe ecommerce homepage",
+              "wireframing for beginners Figma",
+            ],
+            creators: ["Flux Academy", "DesignCourse — wireframing"],
+            tools: [
+              "Figma wireframe kits — Figma Community",
+              "Whimsical — free wireframe alternative",
+            ],
+          },
+        },
+        "3c": {
+          title: "UI Design in Figma",
+          status: "Learn Now",
+          statusColor: "#5B8A6F",
+          items: [
+            "Applying colour, type and imagery to wireframes",
+            "Creating a consistent visual style",
+            "Building reusable design components",
+            "Designing homepage sections in Figma",
+            "Exporting designs for developer handoff",
+          ],
+          resources: {
+            searches: [
+              "UI design Figma beginner",
+              "how to design a website in Figma",
+              "Figma UI design ecommerce",
+            ],
+            creators: ["Flux Academy", "Mizko — Figma UI design"],
+            tools: [
+              "Figma Community — UI kits",
+              "land-book.com — design inspiration",
+              "Unsplash — free images for mockups",
+            ],
+          },
+        },
+        "3d": {
+          title: "Prototyping",
+          status: "Learn Now",
+          statusColor: "#5B8A6F",
+          items: [
+            "Linking frames to simulate page flow",
+            "Creating click-through prototypes",
+            "Testing navigation and user flow",
+            "Presenting interactive prototypes to clients",
+            "Mobile prototype preview in Figma",
+          ],
+          resources: {
+            searches: [
+              "Figma prototyping beginner",
+              "how to prototype in Figma",
+              "interactive prototype Figma ecommerce",
+            ],
+            creators: ["Flux Academy", "Bring Your Own Laptop"],
+            tools: ["Figma — built in prototyping", "Figma mirror app — preview on phone"],
+          },
+        },
+        "4a": {
+          title: "Getting User Attention",
+          status: "Learn Now",
+          statusColor: "#5B8A6F",
+          items: [
+            "Tell the user what the action is and ask for it",
+            "Clear the page of distractions",
+            "Make it clear where to act",
+            "Above the fold attention strategy",
+            "Single most important CTA per page",
+          ],
+          resources: {
+            searches: [
+              "how to get user attention web design",
+              "above the fold design ecommerce",
+              "reducing distractions on landing pages",
+            ],
+            creators: ["Wes McDowell", "ConversionXL — YouTube"],
+            tools: ["hotjar.com — heatmaps", "Microsoft Clarity — free heatmap tool"],
+          },
+        },
+        "4b": {
+          title: "Positive Intuitive Reaction",
+          status: "Learn Now",
+          statusColor: "#5B8A6F",
+          items: [
+            "Making UI professional and beautiful",
+            "Deploying strong authority signals",
+            "Being authentic and personal in design",
+            "Using social proof visually",
+            "First impression design — what builds instant trust",
+          ],
+          resources: {
+            searches: [
+              "first impression web design trust",
+              "how to make a website look professional",
+              "authority signals ecommerce design",
+            ],
+            creators: ["Wes McDowell — website redesigns", "Flux Academy"],
+            tools: ["land-book.com", "awwwards.com — design inspiration"],
+          },
+        },
+        "4c": {
+          title: "Reducing Friction",
+          status: "Learn Now",
+          statusColor: "#5B8A6F",
+          items: [
+            "Identifying friction points on a page",
+            "Simplifying navigation and choices",
+            "Reducing cognitive load",
+            "Avoiding choice overload",
+            "Making the next step obvious at all times",
+          ],
+          resources: {
+            searches: [
+              "reducing friction ecommerce UX",
+              "cognitive load web design",
+              "simplifying website navigation",
+            ],
+            creators: ["NNGroup — YouTube", "Wes McDowell"],
+            tools: ["hotjar.com", "Microsoft Clarity"],
+          },
+        },
+        "4d": {
+          title: "Design Critique",
+          status: "Learn Now",
+          statusColor: "#5B8A6F",
+          items: [
+            "How to evaluate any page systematically",
+            "Identifying what is and isn't working",
+            "Comparing a design against conversion principles",
+            "Giving and receiving design feedback",
+            "Building your critical design eye through daily practice",
+          ],
+          resources: {
+            searches: [
+              "how to critique a website design",
+              "website design critique framework",
+              "ecommerce homepage critique",
+            ],
+            creators: ["Wes McDowell — website critiques", "Flux Academy"],
+            tools: ["Study Sundae Skin Co vs Pastry weekly", "awwwards.com"],
+          },
+        },
+        "5a": {
+          title: "User Journey Mapping",
+          status: "Learn Now",
+          statusColor: "#5B8A6F",
+          items: [
+            "What a user journey map is",
+            "Mapping from awareness to purchase",
+            "Identifying drop-off points in the journey",
+            "Designing each touchpoint to move forward",
+            "Customer experience map basics",
+          ],
+          resources: {
+            searches: [
+              "user journey mapping ecommerce",
+              "customer journey map web design",
+              "how to map a user journey Figma",
+            ],
+            creators: ["NNGroup — YouTube", "Flux Academy"],
+            tools: [
+              "Figma — journey mapping templates",
+              "Miro — free journey map tool",
+              "nngroup.com — free articles",
+            ],
+          },
+        },
+        "5b": {
+          title: "Ecommerce UX Patterns",
+          status: "Learn Now",
+          statusColor: "#5B8A6F",
+          items: [
+            "Common ecommerce page patterns that work",
+            "Trust badge placement patterns",
+            "Review and social proof display patterns",
+            "Add to cart and checkout patterns",
+            "Search and filter UX patterns",
+          ],
+          resources: {
+            searches: [
+              "ecommerce UX patterns 2025",
+              "Shopify homepage UX patterns",
+              "best practices ecommerce product page UX",
+            ],
+            creators: ["Wes McDowell", "Baymard Institute — ecommerce UX"],
+            tools: ["baymard.com — free ecommerce UX research", "Shopify Inspire — store examples"],
+          },
+        },
+        "5c": {
+          title: "Homepage UX Structure",
+          status: "First Deliverable",
+          statusColor: "#C97A8F",
+          items: [
+            "Hero section UX — what must be above the fold",
+            "Navigation design and labelling",
+            "Social proof section placement",
+            "Product or collection feature layout",
+            "Footer UX and trust elements",
+          ],
+          resources: {
+            searches: [
+              "homepage UX design ecommerce",
+              "ecommerce homepage structure best practices",
+              "Shopify homepage UX 2025",
+            ],
+            creators: ["Wes McDowell — homepage redesigns", "Flux Academy"],
+            tools: [
+              "land-book.com",
+              "Baymard Institute — homepage guidelines",
+              "Figma — homepage wireframe kit",
+            ],
+          },
+        },
+        "5d": {
+          title: "Product Page UX",
+          status: "Learn Now",
+          statusColor: "#5B8A6F",
+          items: [
+            "Image gallery UX",
+            "Price and CTA placement",
+            "Reviews section UX",
+            "Product description layout",
+            "Related products and upsell UX",
+          ],
+          resources: {
+            searches: [
+              "product page UX ecommerce",
+              "Shopify product page best practices",
+              "product page conversion design",
+            ],
+            creators: ["Baymard Institute", "Wes McDowell"],
+            tools: ["baymard.com", "Study Glossier and The Ordinary product pages"],
+          },
+        },
+        "5e": {
+          title: "Checkout Flow UX",
+          status: "Learn Now",
+          statusColor: "#5B8A6F",
+          items: [
+            "Cart page UX and trust signals",
+            "Checkout form design principles",
+            "Progress indicators in checkout",
+            "Reducing cart abandonment through design",
+            "Thank you page UX",
+          ],
+          resources: {
+            searches: [
+              "checkout UX design ecommerce",
+              "reducing cart abandonment UX",
+              "Shopify checkout design best practices",
+            ],
+            creators: ["Baymard Institute — checkout research", "ConversionXL"],
+            tools: ["baymard.com — free checkout guidelines", "Shopify Academy — CRO path"],
+          },
+        },
+        "6a": {
+          title: "Behaviour Change Strategies",
+          status: "Learn Now",
+          statusColor: "#C97A8F",
+          items: [
+            "Defaulting — making the desired action the default",
+            "Making actions incidental and easy",
+            "Habit formation in product design",
+            "Cue Routine Reward model",
+            "Nir Eyal's Hook Model basics",
+          ],
+          resources: {
+            searches: [
+              "behaviour change design strategies",
+              "habit design UX",
+              "Nir Eyal hook model web design",
+            ],
+            creators: ["NNGroup", "Wes McDowell — conversion design"],
+            tools: ["nirandfar.com — free articles", "behaviormodel.org"],
+          },
+        },
+        "6b": {
+          title: "Creating Urgency to Act",
+          status: "Learn Now",
+          statusColor: "#C97A8F",
+          items: [
+            "Framing text to avoid temporal myopia",
+            "Scarcity signals in design",
+            "Countdown and time-based urgency",
+            "Making reward feel scarce",
+            "Urgency vs manipulation — ethical line",
+          ],
+          resources: {
+            searches: [
+              "creating urgency ecommerce design",
+              "scarcity design patterns",
+              "urgency copy and design ecommerce",
+            ],
+            creators: ["Wes McDowell", "ConversionXL"],
+            tools: ["cxl.com", "hotjar.com"],
+          },
+        },
+        "6c": {
+          title: "Avoiding Cognitive Overhead",
+          status: "Learn Now",
+          statusColor: "#C97A8F",
+          items: [
+            "What cognitive overhead is and why it kills conversion",
+            "Choice overload and how to reduce it",
+            "Lessening the burden of information",
+            "Default everything where possible",
+            "Simplifying decisions at every step",
+          ],
+          resources: {
+            searches: [
+              "cognitive overhead web design",
+              "choice overload ecommerce",
+              "simplifying decisions UX design",
+            ],
+            creators: ["NNGroup — YouTube", "Dan Ariely — choice overload"],
+            tools: ["nngroup.com", "cxl.com"],
+          },
+        },
+        "6d": {
+          title: "Social Proof in Design",
+          status: "Learn Now",
+          statusColor: "#C97A8F",
+          items: [
+            "Types of social proof and where each belongs",
+            "Review display design",
+            "UGC and before and after visuals",
+            "Trust badges and certifications",
+            "Peer comparison as a conversion tool",
+          ],
+          resources: {
+            searches: [
+              "social proof design ecommerce",
+              "how to display reviews on website",
+              "UGC ecommerce web design",
+            ],
+            creators: ["Wes McDowell", "Baymard Institute"],
+            tools: ["baymard.com", "Study Sundae Skin Co social proof placement"],
+          },
+        },
+        "7a": {
+          title: "A/B Testing Basics",
+          status: "Awareness Now",
+          statusColor: "#7B5EA7",
+          items: [
+            "What A/B testing is",
+            "What elements to test on a page",
+            "Reading basic test results",
+            "Testing headlines vs CTAs vs layouts",
+            "When to run a test vs when to trust your instincts",
+          ],
+          unlock:
+            "Go deeper here after completing your first two client projects. Relevant for your CRO audit offer.",
+          resources: {
+            searches: [
+              "AB testing basics ecommerce",
+              "how to AB test a landing page",
+              "conversion rate testing beginner",
+            ],
+            creators: ["ConversionXL — YouTube", "Wes McDowell"],
+            tools: ["Google Optimize — free", "Shopify — built in analytics"],
+          },
+        },
+        "7b": {
+          title: "Multivariate Testing",
+          status: "Unlock Later 🔒",
+          statusColor: "#C0392B",
+          items: [
+            "How multivariate testing differs from A/B",
+            "When you need multivariate vs A/B",
+            "Setting up multivariate tests",
+            "Analysing results across multiple variables",
+            "Applying learnings to redesigns",
+          ],
+          unlock:
+            "Focus here only after securing your first retainer client and having consistent traffic data to test against.",
+          resources: {
+            searches: [
+              "multivariate testing ecommerce",
+              "multivariate vs AB testing",
+              "advanced conversion testing",
+            ],
+            creators: ["ConversionXL"],
+            tools: ["VWO — testing platform", "Optimizely"],
+          },
+        },
+        "7c": {
+          title: "Conversion Rate Metrics",
+          status: "Awareness Now",
+          statusColor: "#7B5EA7",
+          items: [
+            "What conversion rate means and how to calculate it",
+            "Bounce rate and time on page",
+            "Scroll depth and engagement metrics",
+            "Shopify analytics basics",
+            "Presenting metrics to clients as proof",
+          ],
+          resources: {
+            searches: [
+              "conversion rate metrics ecommerce",
+              "Shopify analytics beginner",
+              "how to measure website performance",
+            ],
+            creators: ["Shopify Academy — analytics path", "ConversionXL"],
+            tools: [
+              "Shopify Analytics",
+              "Google Analytics 4 basics",
+              "Microsoft Clarity — free heatmaps",
+            ],
+          },
+        },
+      };
+
+      const branchAngles = {b1: -120, b2: -60, b3: 0, b4: 51, b5: 120, b6: 171, b7: -171};
+      const BRANCH_R = 320;
+      const SUB_R = 185;
+      const subConfig = {
+        b1: {subs: ["s1a", "s1b", "s1c", "s1d", "s1e", "s1f"], spread: 30},
+        b2: {subs: ["s2a", "s2b", "s2c", "s2d"], spread: 38},
+        b3: {subs: ["s3a", "s3b", "s3c", "s3d"], spread: 38},
+        b4: {subs: ["s4a", "s4b", "s4c", "s4d"], spread: 38},
+        b5: {subs: ["s5a", "s5b", "s5c", "s5d", "s5e"], spread: 32},
+        b6: {subs: ["s6a", "s6b", "s6c", "s6d"], spread: 35},
+        b7: {subs: ["s7a", "s7b", "s7c"], spread: 35},
+      };
+
+      const branchColors = {
+        b1: "#5B8A6F",
+        b2: "#5B8A6F",
+        b3: "#5B8A6F",
+        b4: "#5B8A6F",
+        b5: "#5B8A6F",
+        b6: "#C97A8F",
+        b7: "#7B5EA7",
+      };
+
+      function toRad(d) {
+        return (d * Math.PI) / 180;
+      }
+
+      function positionNodes() {
+        const c = document.getElementById("mapContainer");
+        const W = c.offsetWidth,
+          H = c.offsetHeight;
+        const cx = W / 2,
+          cy = H / 2;
+        const trunk = document.getElementById("trunk");
+        trunk.style.left = cx - 95 + "px";
+        trunk.style.top = cy - 95 + "px";
+        Object.entries(branchAngles).forEach(([id, angle]) => {
+          const el = document.getElementById(id);
+          if (!el) return;
+          const rad = toRad(angle);
+          const bx = cx + BRANCH_R * Math.cos(rad),
+            by = cy + BRANCH_R * Math.sin(rad);
+          el.style.left = bx - el.offsetWidth / 2 + "px";
+          el.style.top = by - el.offsetHeight / 2 + "px";
+          el.dataset.cx = bx;
+          el.dataset.cy = by;
+        });
+        Object.entries(subConfig).forEach(([bid, cfg]) => {
+          const bAngle = branchAngles[bid];
+          const bEl = document.getElementById(bid);
+          if (!bEl) return;
+          const bcx = parseFloat(bEl.dataset.cx),
+            bcy = parseFloat(bEl.dataset.cy);
+          const n = cfg.subs.length,
+            half = ((n - 1) / 2) * cfg.spread;
+          cfg.subs.forEach((sid, i) => {
+            const el = document.getElementById(sid);
+            if (!el) return;
+            const subAngle = bAngle + (-half + i * cfg.spread);
+            const rad = toRad(subAngle);
+            const sx = bcx + SUB_R * Math.cos(rad),
+              sy = bcy + SUB_R * Math.sin(rad);
+            el.style.left = sx - el.offsetWidth / 2 + "px";
+            el.style.top = sy - el.offsetHeight / 2 + "px";
+            el.dataset.cx = sx;
+            el.dataset.cy = sy;
+          });
+        });
+        drawLines();
+      }
+
+      function drawLines() {
+        const svg = document.getElementById("svgLines");
+        svg.innerHTML = "";
+        const c = document.getElementById("mapContainer");
+        const W = c.offsetWidth,
+          H = c.offsetHeight;
+        svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+        const cx = W / 2,
+          cy = H / 2;
+        Object.keys(branchAngles).forEach((bid) => {
+          const bEl = document.getElementById(bid);
+          if (!bEl) return;
+          const bcx = parseFloat(bEl.dataset.cx),
+            bcy = parseFloat(bEl.dataset.cy);
+          const col = branchColors[bid];
+          const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+          const mx = (cx + bcx) / 2;
+          path.setAttribute("d", `M ${cx} ${cy} Q ${mx} ${cy} ${bcx} ${bcy}`);
+          path.setAttribute("stroke", col);
+          path.setAttribute("stroke-width", "2.5");
+          path.setAttribute("fill", "none");
+          path.setAttribute("opacity", "0.5");
+          svg.appendChild(path);
+        });
+        Object.entries(subConfig).forEach(([bid, cfg]) => {
+          const bEl = document.getElementById(bid);
+          if (!bEl) return;
+          const bcx = parseFloat(bEl.dataset.cx),
+            bcy = parseFloat(bEl.dataset.cy);
+          const col = branchColors[bid];
+          cfg.subs.forEach((sid) => {
+            const sEl = document.getElementById(sid);
+            if (!sEl) return;
+            const scx = parseFloat(sEl.dataset.cx),
+              scy = parseFloat(sEl.dataset.cy);
+            const isRed = sEl.querySelector(".s-red");
+            const lineCol = isRed ? "#C0392B" : col;
+            const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
+            line.setAttribute("x1", bcx);
+            line.setAttribute("y1", bcy);
+            line.setAttribute("x2", scx);
+            line.setAttribute("y2", scy);
+            line.setAttribute("stroke", lineCol);
+            line.setAttribute("stroke-width", "1.5");
+            line.setAttribute("opacity", "0.4");
+            if (isRed) line.setAttribute("stroke-dasharray", "5,4");
+            svg.appendChild(line);
+          });
+        });
+      }
+
+      function openPanel(html) {
+        document.getElementById("panelContent").innerHTML = html;
+        document.getElementById("detailPanel").classList.add("open");
+        document.querySelectorAll("#detailPanel .check-item").forEach((item) => {
+          item.addEventListener("click", () => {
+            item.classList.toggle("done");
+            item.querySelector(".check-box").textContent = item.classList.contains("done")
+              ? "✓"
+              : "";
+            updateProgress();
+          });
+        });
+      }
+
+      function closePanel() {
+        document.getElementById("detailPanel").classList.remove("open");
+      }
+
+      function buildBranchPanel(id) {
+        const d = BRANCH_DATA[id];
+        if (!d) return;
+        openPanel(
+          `<div class="panel-tag">${d.tag}</div><div class="panel-title">${d.title}</div><div class="panel-desc">${d.desc}</div><div class="panel-section-title">Sub Topics</div><p style="font-size:12px;color:#aaa;line-height:1.6;">Click any sub-branch node on the map to explore its checklist and resources.</p>`,
+        );
+      }
+
+      function buildSubPanel(id) {
+        const d = SUB_DATA[id];
+        if (!d) return;
+        let html = `<div class="panel-tag">Sub Topic</div><div class="panel-title">${d.title}</div><div style="color:${d.statusColor};font-weight:600;font-size:11px;margin-bottom:14px;">${d.status}</div><div class="panel-section-title">Topics to Learn</div><ul class="checklist">${d.items.map((i) => `<li class="check-item"><div class="check-box"></div><span class="check-label">${i}</span></li>`).join("")}</ul>`;
+        if (d.unlock) html += `<div class="unlock-box">🔒 ${d.unlock}</div>`;
+        if (d.resources) {
+          html += `<div class="panel-section-title">Resources</div>`;
+          if (d.resources.searches)
+            html += `<div class="resource-card"><div class="resource-card-label">YouTube Search Terms</div><div class="resource-card-content"><ul>${d.resources.searches.map((s) => `<li>${s}</li>`).join("")}</ul></div></div>`;
+          if (d.resources.creators)
+            html += `<div class="resource-card"><div class="resource-card-label">Creators to Prioritise</div><div class="resource-card-content"><ul>${d.resources.creators.map((c) => `<li>${c}</li>`).join("")}</ul></div></div>`;
+          if (d.resources.tools)
+            html += `<div class="resource-card"><div class="resource-card-label">Tools & Resources</div><div class="resource-card-content"><ul>${d.resources.tools.map((t) => `<li>${t}</li>`).join("")}</ul></div></div>`;
+        }
+        openPanel(html);
+      }
+
+      document.querySelectorAll(".branch-node").forEach((el) => {
+        el.addEventListener("click", () => buildBranchPanel(el.dataset.branch));
+      });
+      document.querySelectorAll(".sub-node").forEach((el) => {
+        el.addEventListener("click", (e) => {
+          e.stopPropagation();
+          buildSubPanel(el.dataset.sub);
+        });
+      });
+
+      function updateProgress() {
+        const all = document.querySelectorAll("#detailPanel .check-item").length;
+        const done = document.querySelectorAll("#detailPanel .check-item.done").length;
+        const pct = all > 0 ? Math.round((done / all) * 100) : 0;
+        document.getElementById("progFill").style.width = pct + "%";
+        document.getElementById("progPct").textContent = pct + "%";
+      }
+
+      window.addEventListener("load", () => {
+        setTimeout(positionNodes, 100);
+      });
+      window.addEventListener("resize", positionNodes);
+    </script>
+  </body>
+</html>

@@ -1,0 +1,1479 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Maya's Copywriting Mindmap</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=DM+Sans:wght@300;400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        background: #fef9fa;
+        font-family: "DM Sans", sans-serif;
+        min-height: 100vh;
+        overflow-x: hidden;
+      }
+
+      .top-bar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        z-index: 100;
+        background: white;
+        border-bottom: 2px solid #f2c4ce;
+        padding: 12px 24px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      .top-title {
+        font-family: "Playfair Display", serif;
+        font-style: italic;
+        font-size: 15px;
+        color: #8b4d61;
+      }
+
+      .legend {
+        display: flex;
+        gap: 16px;
+        align-items: center;
+      }
+
+      .legend-item {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 11px;
+        color: #555;
+      }
+
+      .leg-dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 3px;
+      }
+
+      .hint {
+        font-size: 10px;
+        color: #bbb;
+        text-align: center;
+        padding-top: 2px;
+      }
+
+      /* MAP AREA */
+      .map-wrap {
+        padding-top: 70px;
+        width: 100%;
+        overflow: auto;
+        min-height: 100vh;
+        display: flex;
+        align-items: flex-start;
+        justify-content: center;
+        padding-bottom: 60px;
+      }
+
+      .map-container {
+        position: relative;
+        width: 1400px;
+        min-height: 1100px;
+        margin: 40px auto;
+      }
+
+      svg.connectors {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+        z-index: 0;
+      }
+
+      /* TRUNK */
+      .trunk {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        transform: translate(-50%, -50%);
+        width: 180px;
+        height: 180px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #c97a8f, #8b4d61);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        box-shadow: 0 8px 32px rgba(139, 77, 97, 0.3);
+        z-index: 10;
+        cursor: default;
+      }
+
+      .trunk-text {
+        font-family: "Playfair Display", serif;
+        font-style: italic;
+        font-size: 13px;
+        color: white;
+        line-height: 1.4;
+        padding: 12px;
+      }
+
+      /* BRANCH NODES */
+      .branch-node {
+        position: absolute;
+        z-index: 10;
+        cursor: pointer;
+        transition: transform 0.2s;
+      }
+
+      .branch-node:hover {
+        transform: scale(1.05);
+      }
+
+      .branch-box {
+        border-radius: 14px;
+        padding: 10px 14px;
+        text-align: center;
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+        min-width: 130px;
+        max-width: 150px;
+      }
+
+      .branch-num {
+        font-size: 10px;
+        font-weight: 600;
+        letter-spacing: 2px;
+        margin-bottom: 4px;
+        opacity: 0.8;
+      }
+
+      .branch-label {
+        font-size: 11px;
+        font-weight: 600;
+        line-height: 1.3;
+      }
+
+      .branch-badge {
+        font-size: 8px;
+        margin-top: 5px;
+        padding: 2px 7px;
+        border-radius: 100px;
+        display: inline-block;
+        font-weight: 600;
+      }
+
+      /* Branch colors */
+      .b-green {
+        background: #5b8a6f;
+        color: white;
+      }
+      .b-purple {
+        background: #7b5ea7;
+        color: white;
+      }
+      .badge-green {
+        background: rgba(255, 255, 255, 0.25);
+        color: white;
+      }
+      .badge-purple {
+        background: rgba(255, 255, 255, 0.25);
+        color: white;
+      }
+
+      /* SUB BRANCH NODES */
+      .sub-node {
+        position: absolute;
+        z-index: 8;
+        cursor: pointer;
+        transition: transform 0.2s;
+      }
+
+      .sub-node:hover {
+        transform: scale(1.04);
+      }
+
+      .sub-box {
+        border-radius: 10px;
+        padding: 7px 11px;
+        text-align: center;
+        box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+        min-width: 110px;
+        max-width: 130px;
+        border: 1.5px solid;
+      }
+
+      .sub-label {
+        font-size: 9.5px;
+        font-weight: 500;
+        line-height: 1.3;
+      }
+
+      .sub-status {
+        font-size: 7.5px;
+        margin-top: 3px;
+        font-weight: 600;
+      }
+
+      /* Sub colors */
+      .s-green {
+        background: #eaf4ee;
+        border-color: #5b8a6f;
+        color: #2d5940;
+      }
+      .s-green .sub-status {
+        color: #5b8a6f;
+      }
+      .s-purple {
+        background: #f0ebf8;
+        border-color: #7b5ea7;
+        color: #3d2c6b;
+      }
+      .s-purple .sub-status {
+        color: #7b5ea7;
+      }
+      .s-red {
+        background: #fdecea;
+        border-color: #c0392b;
+        color: #7b1a12;
+      }
+      .s-red .sub-status {
+        color: #c0392b;
+      }
+
+      /* PANEL */
+      .detail-panel {
+        position: fixed;
+        right: -400px;
+        top: 60px;
+        width: 360px;
+        height: calc(100vh - 60px);
+        background: white;
+        border-left: 2px solid #f2c4ce;
+        z-index: 200;
+        transition: right 0.3s ease;
+        overflow-y: auto;
+        padding: 24px 20px;
+      }
+
+      .detail-panel.open {
+        right: 0;
+      }
+
+      .panel-close {
+        position: absolute;
+        top: 14px;
+        right: 14px;
+        background: #f2c4ce;
+        border: none;
+        border-radius: 50%;
+        width: 28px;
+        height: 28px;
+        cursor: pointer;
+        font-size: 14px;
+        color: #8b4d61;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .panel-tag {
+        font-size: 9px;
+        letter-spacing: 3px;
+        text-transform: uppercase;
+        color: #c97a8f;
+        margin-bottom: 6px;
+      }
+
+      .panel-title {
+        font-family: "Playfair Display", serif;
+        font-size: 18px;
+        color: #8b4d61;
+        margin-bottom: 4px;
+        line-height: 1.3;
+        padding-right: 32px;
+      }
+
+      .panel-desc {
+        font-size: 12px;
+        color: #888;
+        line-height: 1.6;
+        margin-bottom: 16px;
+        padding-bottom: 16px;
+        border-bottom: 1px solid #f2c4ce;
+      }
+
+      .panel-section-title {
+        font-size: 10px;
+        letter-spacing: 2px;
+        text-transform: uppercase;
+        color: #c97a8f;
+        margin-bottom: 8px;
+        margin-top: 14px;
+      }
+
+      .checklist {
+        list-style: none;
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+      }
+
+      .check-item {
+        display: flex;
+        align-items: flex-start;
+        gap: 8px;
+        padding: 5px 0;
+        border-bottom: 1px solid #fdf0f3;
+        cursor: pointer;
+      }
+
+      .check-item:last-child {
+        border-bottom: none;
+      }
+
+      .check-box {
+        width: 16px;
+        height: 16px;
+        border-radius: 4px;
+        border: 1.5px solid #e8a0b0;
+        flex-shrink: 0;
+        margin-top: 1px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 10px;
+        color: white;
+        transition: all 0.15s;
+      }
+
+      .check-item.done .check-box {
+        background: #5b8a6f;
+        border-color: #5b8a6f;
+      }
+      .check-item.done .check-label {
+        text-decoration: line-through;
+        opacity: 0.45;
+      }
+
+      .check-label {
+        font-size: 12px;
+        color: #333;
+        line-height: 1.4;
+        flex: 1;
+      }
+
+      .unlock-box {
+        margin-top: 10px;
+        padding: 9px 12px;
+        background: #fdecea;
+        border-left: 3px solid #c0392b;
+        border-radius: 6px;
+        font-size: 11px;
+        color: #c0392b;
+        line-height: 1.5;
+      }
+
+      .resource-card {
+        padding: 10px 12px;
+        background: #fdf0f3;
+        border-radius: 8px;
+        margin-bottom: 8px;
+      }
+
+      .resource-card-label {
+        font-size: 8px;
+        letter-spacing: 2px;
+        text-transform: uppercase;
+        color: #c97a8f;
+        margin-bottom: 5px;
+      }
+
+      .resource-card-content {
+        font-size: 11px;
+        color: #444;
+        line-height: 1.6;
+      }
+
+      .resource-card-content li {
+        margin-left: 10px;
+        margin-bottom: 2px;
+      }
+
+      /* Progress */
+      .progress-bar-wrap {
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        z-index: 100;
+        background: white;
+        border-top: 1px solid #f2c4ce;
+        padding: 8px 24px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+
+      .progress-label {
+        font-size: 11px;
+        color: #c97a8f;
+        font-weight: 600;
+        white-space: nowrap;
+      }
+      .progress-bar {
+        flex: 1;
+        height: 5px;
+        background: #f2c4ce;
+        border-radius: 100px;
+        overflow: hidden;
+      }
+      .progress-fill {
+        height: 100%;
+        background: linear-gradient(90deg, #c97a8f, #7b5ea7);
+        border-radius: 100px;
+        transition: width 0.4s ease;
+        width: 0%;
+      }
+      .progress-pct {
+        font-size: 11px;
+        color: #888;
+        white-space: nowrap;
+      }
+    </style>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="top-bar">
+      <div class="top-title">Maya's Copywriting Mindmap ✿</div>
+      <div class="legend">
+        <div class="legend-item">
+          <div class="leg-dot" style="background: #5b8a6f"></div>
+          Learn now
+        </div>
+        <div class="legend-item">
+          <div class="leg-dot" style="background: #7b5ea7"></div>
+          Awareness now
+        </div>
+        <div class="legend-item">
+          <div class="leg-dot" style="background: #c0392b"></div>
+          Unlock later
+        </div>
+      </div>
+      <div class="hint">Click any node to explore</div>
+    </div>
+    <div class="links-to-pages">
+      <a href="cro-mindmap.html"><h3>CRO Mindmap</h3></a>
+      <a href="ux-mindmap.html"><h3>UX Mindmap</h3></a>
+    </div>
+    <div class="map-wrap">
+      <div class="map-container" id="mapContainer">
+        <svg class="connectors" id="svgLines"></svg>
+
+        <!-- TRUNK -->
+        <div class="trunk" id="trunk">
+          <div class="trunk-text">Conversion<br />Copywriting<br />for Ecommerce</div>
+        </div>
+
+        <!-- BRANCHES (positioned by JS) -->
+        <div class="branch-node" id="b1" data-branch="1">
+          <div class="branch-box b-green">
+            <div class="branch-num">01</div>
+            <div class="branch-label">Writing Foundations</div>
+            <div class="branch-badge badge-green">Start Here</div>
+          </div>
+        </div>
+
+        <div class="branch-node" id="b2" data-branch="2">
+          <div class="branch-box b-green">
+            <div class="branch-num">02</div>
+            <div class="branch-label">Customer & Market Research</div>
+            <div class="branch-badge badge-green">Priority</div>
+          </div>
+        </div>
+
+        <div class="branch-node" id="b3" data-branch="3">
+          <div class="branch-box b-green">
+            <div class="branch-num">03</div>
+            <div class="branch-label">Psychology & Persuasion</div>
+            <div class="branch-badge badge-green">Priority</div>
+          </div>
+        </div>
+
+        <div class="branch-node" id="b4" data-branch="4">
+          <div class="branch-box b-green">
+            <div class="branch-num">04</div>
+            <div class="branch-label">Headlines, Hooks & CTAs</div>
+            <div class="branch-badge badge-green">Priority</div>
+          </div>
+        </div>
+
+        <div class="branch-node" id="b5" data-branch="5">
+          <div class="branch-box b-green">
+            <div class="branch-num">05</div>
+            <div class="branch-label">Web Copy & Ecommerce Pages</div>
+            <div class="branch-badge badge-green">Primary Skill</div>
+          </div>
+        </div>
+
+        <div class="branch-node" id="b6" data-branch="6">
+          <div class="branch-box b-purple">
+            <div class="branch-num">06</div>
+            <div class="branch-label">Extended Copy Assets</div>
+            <div class="branch-badge badge-purple">Awareness Now</div>
+          </div>
+        </div>
+
+        <!-- SUB NODES -->
+        <!-- B1 subs -->
+        <div class="sub-node" id="s1a" data-parent="1" data-sub="1a">
+          <div class="sub-box s-green">
+            <div class="sub-label">Core Writing Principles</div>
+            <div class="sub-status">Now ●</div>
+          </div>
+        </div>
+        <div class="sub-node" id="s1b" data-parent="1" data-sub="1b">
+          <div class="sub-box s-green">
+            <div class="sub-label">Grammar & Style</div>
+            <div class="sub-status">Now ●</div>
+          </div>
+        </div>
+
+        <!-- B2 subs -->
+        <div class="sub-node" id="s2a" data-parent="2" data-sub="2a">
+          <div class="sub-box s-green">
+            <div class="sub-label">Voice of Customer Research</div>
+            <div class="sub-status">Now ●</div>
+          </div>
+        </div>
+        <div class="sub-node" id="s2b" data-parent="2" data-sub="2b">
+          <div class="sub-box s-green">
+            <div class="sub-label">Market & Competitor Intelligence</div>
+            <div class="sub-status">Now ●</div>
+          </div>
+        </div>
+        <div class="sub-node" id="s2c" data-parent="2" data-sub="2c">
+          <div class="sub-box s-green">
+            <div class="sub-label">Product & Brand Analysis</div>
+            <div class="sub-status">Now ●</div>
+          </div>
+        </div>
+
+        <!-- B3 subs -->
+        <div class="sub-node" id="s3a" data-parent="3" data-sub="3a">
+          <div class="sub-box s-green">
+            <div class="sub-label">Persuasion Frameworks</div>
+            <div class="sub-status">Now ●</div>
+          </div>
+        </div>
+        <div class="sub-node" id="s3b" data-parent="3" data-sub="3b">
+          <div class="sub-box s-green">
+            <div class="sub-label">Psychological Triggers</div>
+            <div class="sub-status">Now ●</div>
+          </div>
+        </div>
+
+        <!-- B4 subs -->
+        <div class="sub-node" id="s4a" data-parent="4" data-sub="4a">
+          <div class="sub-box s-green">
+            <div class="sub-label">Headline Strategies</div>
+            <div class="sub-status">Now ●</div>
+          </div>
+        </div>
+        <div class="sub-node" id="s4b" data-parent="4" data-sub="4b">
+          <div class="sub-box s-green">
+            <div class="sub-label">Subheads & Body Flow</div>
+            <div class="sub-status">Now ●</div>
+          </div>
+        </div>
+        <div class="sub-node" id="s4c" data-parent="4" data-sub="4c">
+          <div class="sub-box s-green">
+            <div class="sub-label">CTA Writing</div>
+            <div class="sub-status">Now ●</div>
+          </div>
+        </div>
+
+        <!-- B5 subs -->
+        <div class="sub-node" id="s5a" data-parent="5" data-sub="5a">
+          <div class="sub-box s-green">
+            <div class="sub-label">Brand Voice</div>
+            <div class="sub-status">Now ●</div>
+          </div>
+        </div>
+        <div class="sub-node" id="s5b" data-parent="5" data-sub="5b">
+          <div class="sub-box s-green">
+            <div class="sub-label">Homepage Copy</div>
+            <div class="sub-status">First Deliverable ●</div>
+          </div>
+        </div>
+        <div class="sub-node" id="s5c" data-parent="5" data-sub="5c">
+          <div class="sub-box s-green">
+            <div class="sub-label">Product Description Copy</div>
+            <div class="sub-status">Now ●</div>
+          </div>
+        </div>
+        <div class="sub-node" id="s5d" data-parent="5" data-sub="5d">
+          <div class="sub-box s-green">
+            <div class="sub-label">Collection Page Copy</div>
+            <div class="sub-status">Now ●</div>
+          </div>
+        </div>
+        <div class="sub-node" id="s5e" data-parent="5" data-sub="5e">
+          <div class="sub-box s-green">
+            <div class="sub-label">Landing Page Copy</div>
+            <div class="sub-status">Now ●</div>
+          </div>
+        </div>
+        <div class="sub-node" id="s5f" data-parent="5" data-sub="5f">
+          <div class="sub-box s-green">
+            <div class="sub-label">Sales Page Copy</div>
+            <div class="sub-status">Now ●</div>
+          </div>
+        </div>
+        <div class="sub-node" id="s5g" data-parent="5" data-sub="5g">
+          <div class="sub-box s-green">
+            <div class="sub-label">Micro Copy</div>
+            <div class="sub-status">Now ●</div>
+          </div>
+        </div>
+
+        <!-- B6 subs -->
+        <div class="sub-node" id="s6a" data-parent="6" data-sub="6a">
+          <div class="sub-box s-purple">
+            <div class="sub-label">Email Marketing Copy</div>
+            <div class="sub-status">Awareness ●</div>
+          </div>
+        </div>
+        <div class="sub-node" id="s6b" data-parent="6" data-sub="6b">
+          <div class="sub-box s-purple">
+            <div class="sub-label">Social & Caption Copy</div>
+            <div class="sub-status">Awareness ●</div>
+          </div>
+        </div>
+        <div class="sub-node" id="s6c" data-parent="6" data-sub="6c">
+          <div class="sub-box s-purple">
+            <div class="sub-label">Ad Copy</div>
+            <div class="sub-status">Awareness ●</div>
+          </div>
+        </div>
+        <div class="sub-node" id="s6d" data-parent="6" data-sub="6d">
+          <div class="sub-box s-purple">
+            <div class="sub-label">Blog & Content Copy</div>
+            <div class="sub-status">Awareness ●</div>
+          </div>
+        </div>
+        <div class="sub-node" id="s6e" data-parent="6" data-sub="6e">
+          <div class="sub-box s-red">
+            <div class="sub-label">Sales Funnel Copy</div>
+            <div class="sub-status">Unlock Later 🔒</div>
+          </div>
+        </div>
+      </div>
+      <!-- end map-container -->
+    </div>
+    <!-- end map-wrap -->
+
+    <!-- DETAIL PANEL -->
+    <div class="detail-panel" id="detailPanel">
+      <button class="panel-close" onclick="closePanel()">✕</button>
+      <div id="panelContent"></div>
+    </div>
+
+    <!-- PROGRESS BAR -->
+    <div class="progress-bar-wrap">
+      <div class="progress-label">Roadmap Progress</div>
+      <div class="progress-bar"><div class="progress-fill" id="progFill"></div></div>
+      <div class="progress-pct" id="progPct">0%</div>
+    </div>
+
+    <script>
+      // ── DATA ──
+      const BRANCH_DATA = {
+        1: {
+          title: "Writing Foundations",
+          tag: "Branch 01",
+          desc: "Before persuading anyone you need to write clearly. This covers the mechanical and stylistic fundamentals that make copy readable and credible. Move through this quickly — it unlocks everything else.",
+          color: "#5B8A6F",
+        },
+        2: {
+          title: "Customer & Market Research",
+          tag: "Branch 02",
+          desc: "Every word you write comes from understanding your customer. This branch teaches you how to find, listen to, and translate customer language into copy that resonates. Nothing converts without this.",
+          color: "#5B8A6F",
+        },
+        3: {
+          title: "Psychology & Persuasion",
+          tag: "Branch 03",
+          desc: "This is your PSYCH 101 territory — the frameworks and triggers that make people take action. Everything you write from here forward is informed by this branch.",
+          color: "#5B8A6F",
+        },
+        4: {
+          title: "Headlines, Hooks & CTAs",
+          tag: "Branch 04",
+          desc: "The headline is the most important line on any page. The CTA is the last. This branch teaches you both — and everything in between that keeps someone reading.",
+          color: "#5B8A6F",
+        },
+        5: {
+          title: "Web Copy & Ecommerce Pages",
+          tag: "Branch 05",
+          desc: "This is your most important branch. Everything learned in branches 1–4 gets applied here to real ecommerce pages. Master each page type in order.",
+          color: "#5B8A6F",
+        },
+        6: {
+          title: "Extended Copywriting Assets",
+          tag: "Branch 06",
+          desc: "All the other assets a retainer client would need. Build surface awareness now — go deep after Stage 1 is proven and your first clients are secured.",
+          color: "#7B5EA7",
+        },
+      };
+
+      const SUB_DATA = {
+        "1a": {
+          title: "Core Writing Principles",
+          status: "Learn Now",
+          statusColor: "#5B8A6F",
+          items: [
+            "Clarity and conciseness",
+            "Active voice vs passive voice",
+            "Tone consistency",
+            "Reader empathy",
+          ],
+          resources: {
+            searches: [
+              "copywriting writing style beginner",
+              "how to write clearly and concisely",
+              "active voice copywriting",
+            ],
+            creators: ["Alex Cattoni — Copy Posse", "Neville Medhora — Kopywriting Kourse"],
+            tools: [
+              "Hemingway App — readability checker",
+              "Grammarly — grammar tool",
+              "swipeworthy.com",
+            ],
+          },
+        },
+        "1b": {
+          title: "Grammar & Style",
+          status: "Learn Now",
+          statusColor: "#5B8A6F",
+          items: [
+            "Sentence structure",
+            "Paragraph flow and rhythm",
+            "Editing and self-review techniques",
+            "Formatting for readability",
+            "Vocabulary for conversion copy",
+          ],
+          resources: {
+            searches: [
+              "how to edit your own copy",
+              "copywriting style guide",
+              "paragraph flow writing",
+            ],
+            creators: ["Alex Cattoni — Copy Posse"],
+            tools: ["Hemingway App", "Grammarly"],
+          },
+        },
+        "2a": {
+          title: "Voice of Customer Research",
+          status: "Learn Now",
+          statusColor: "#5B8A6F",
+          items: [
+            "Mining customer reviews for language",
+            "Social media listening and comment research",
+            "Identifying pain points and desires",
+            "Values and belief systems of your audience",
+          ],
+          resources: {
+            searches: [
+              "voice of customer research copywriting",
+              "mining Amazon reviews for copy",
+              "customer language research ecommerce",
+            ],
+            creators: ["Alex Cattoni — Copy Posse", "Joanna Wiebe — Copyhackers"],
+            tools: ["Reddit — search your niche", "answerthepublic.com", "sparktoro.com"],
+          },
+        },
+        "2b": {
+          title: "Market & Competitor Intelligence",
+          status: "Learn Now",
+          statusColor: "#5B8A6F",
+          items: [
+            "Competitor copy analysis",
+            "Trend monitoring in your niche",
+            "Industry reports and insights",
+            "Keyword research basics",
+          ],
+          resources: {
+            searches: [
+              "competitor analysis copywriting",
+              "how to analyse a competitor website",
+              "ecommerce competitor research",
+            ],
+            creators: ["Wes McDowell — website analysis"],
+            tools: ["similarweb.com", "semrush.com", "Facebook Ad Library"],
+          },
+        },
+        "2c": {
+          title: "Product & Brand Analysis",
+          status: "Learn Now",
+          statusColor: "#5B8A6F",
+          items: [
+            "Unique selling propositions",
+            "Feature to benefit conversion",
+            "Value mapping",
+            "Customer testimonial analysis",
+          ],
+          resources: {
+            searches: [
+              "USP copywriting ecommerce",
+              "feature to benefit copy",
+              "how to write about a product",
+            ],
+            creators: ["Alex Cattoni — Copy Posse"],
+            tools: ["Study Sundae Skin Co vs Pastry — live exercise"],
+          },
+        },
+        "3a": {
+          title: "Persuasion Frameworks",
+          status: "Learn Now",
+          statusColor: "#5B8A6F",
+          items: [
+            "AIDA model (Attention, Interest, Desire, Action)",
+            "PAS formula (Problem, Agitate, Solution)",
+            "BAB framework (Before, After, Bridge)",
+            "FAB technique (Features, Advantages, Benefits)",
+            "4P structure (Picture, Promise, Prove, Push)",
+          ],
+          resources: {
+            searches: [
+              "AIDA copywriting formula explained",
+              "PAS formula copywriting examples",
+              "BAB framework copy beginner",
+            ],
+            creators: ["Alex Cattoni — Copy Posse", "Daniel Throssell"],
+            tools: ["copyhackers.com — free articles"],
+          },
+        },
+        "3b": {
+          title: "Psychological Triggers",
+          status: "Learn Now",
+          statusColor: "#5B8A6F",
+          items: [
+            "Scarcity and urgency",
+            "Social proof",
+            "Authority and credibility",
+            "Reciprocity",
+            "Anchoring",
+            "Loss aversion",
+          ],
+          resources: {
+            searches: [
+              "psychological triggers in marketing copy",
+              "social proof ecommerce copywriting",
+              "scarcity urgency copy examples",
+            ],
+            creators: ["Wes McDowell — conversion psychology", "Alex Cattoni"],
+            tools: ["Influence by Robert Cialdini — summary", "Nielsen Norman Group"],
+          },
+        },
+        "4a": {
+          title: "Headline Strategies",
+          status: "Learn Now",
+          statusColor: "#5B8A6F",
+          items: [
+            "Benefit focused headlines",
+            "Curiosity gap headlines",
+            "Direct address headlines",
+            "Negative framing headlines",
+            "Question format headlines",
+            "Number and list headlines",
+          ],
+          resources: {
+            searches: [
+              "how to write headlines that convert",
+              "headline formulas copywriting",
+              "copywriting hooks beginner",
+            ],
+            creators: ["Alex Cattoni — Copy Posse", "Neville Medhora"],
+            tools: ["CoSchedule Headline Analyzer", "sharethrough.com/headline-analyzer"],
+          },
+        },
+        "4b": {
+          title: "Subheads & Body Flow",
+          status: "Learn Now",
+          statusColor: "#5B8A6F",
+          items: [
+            "Subhead utility and flow",
+            "Skimmability and visual breaks",
+            "Information grouping and hierarchy",
+            "Interest maintenance across a page",
+          ],
+          resources: {
+            searches: [
+              "subheadings copywriting guide",
+              "how to structure body copy",
+              "skimmable copy ecommerce",
+            ],
+            creators: ["Alex Cattoni — Copy Posse"],
+            tools: ["Hemingway App — readability"],
+          },
+        },
+        "4c": {
+          title: "CTA Writing",
+          status: "Learn Now",
+          statusColor: "#5B8A6F",
+          items: [
+            "Action driven language",
+            "Friction reduction in CTAs",
+            "Urgency and specificity in CTAs",
+            "Button copy vs link copy",
+          ],
+          resources: {
+            searches: [
+              "call to action copywriting examples",
+              "CTA button copy that converts",
+              "how to write CTAs ecommerce",
+            ],
+            creators: ["Alex Cattoni", "Wes McDowell"],
+            tools: ["goodemailcopy.com", "reallygoodemail.com"],
+          },
+        },
+        "5a": {
+          title: "Brand Voice",
+          status: "Learn Now",
+          statusColor: "#5B8A6F",
+          items: [
+            "Tone and personality identification",
+            "Brand archetype basics",
+            "Voice consistency across pages",
+            "Writing in someone else's brand voice",
+          ],
+          resources: {
+            searches: [
+              "brand voice copywriting guide",
+              "how to find a brand tone of voice",
+              "writing in someone else brand voice",
+            ],
+            creators: ["Alex Cattoni — Posse Eye (course, later)"],
+            tools: ["Study Sundae Skin Co vs Pastry", "swipeworthy.com"],
+          },
+        },
+        "5b": {
+          title: "Homepage Copy",
+          status: "First Deliverable — Start Here",
+          statusColor: "#C97A8F",
+          items: [
+            "Hero headline and subheadline",
+            "Value proposition",
+            "Above the fold strategy",
+            "Trust signals and social proof placement",
+            "Navigation labeling",
+            "Section hierarchy and flow",
+            "Homepage CTA strategy",
+          ],
+          resources: {
+            searches: [
+              "how to write homepage copy ecommerce",
+              "homepage copywriting formula",
+              "ecommerce homepage critique",
+              "above the fold copywriting",
+            ],
+            creators: ["Alex Cattoni — LLWT course", "Wes McDowell — homepage redesigns"],
+            tools: ["swipeworthy.com", "land-book.com", "Hotjar — heatmap tool"],
+          },
+        },
+        "5c": {
+          title: "Product Description Copy",
+          status: "Learn Now",
+          statusColor: "#5B8A6F",
+          items: [
+            "Feature lists vs emotional benefits",
+            "Sensory and outcome driven language",
+            "Technical details and usage context",
+            "Trust building in product copy",
+          ],
+          resources: {
+            searches: [
+              "how to write product descriptions that sell",
+              "ecommerce product page copywriting",
+              "Shopify product description copy",
+            ],
+            creators: ["Alex Cattoni — Copy Posse"],
+            tools: [
+              "Shopify blog — free guides",
+              "Study Glossier, SKIMS, The Ordinary",
+              "Claude AI — critique your drafts",
+            ],
+          },
+        },
+        "5d": {
+          title: "Collection Page Copy",
+          status: "Learn Now",
+          statusColor: "#5B8A6F",
+          items: [
+            "Category descriptions",
+            "Filter and navigation copy",
+            "Seasonal highlights and brand storytelling",
+            "Trust building across collection pages",
+          ],
+          resources: {
+            searches: [
+              "collection page copy ecommerce",
+              "how to write category descriptions Shopify",
+              "ecommerce navigation copy",
+            ],
+            creators: ["Alex Cattoni — LLWT"],
+            tools: ["land-book.com", "Study Sundae Skin Co collection pages"],
+          },
+        },
+        "5e": {
+          title: "Landing Page Copy",
+          status: "Learn Now",
+          statusColor: "#5B8A6F",
+          items: [
+            "Single goal focus",
+            "Hero section structure",
+            "Proof elements and benefit blocks",
+            "FAQ copy",
+            "Friction reduction",
+          ],
+          resources: {
+            searches: [
+              "landing page copywriting beginner",
+              "how to write a landing page that converts",
+              "ecommerce landing page copy",
+            ],
+            creators: ["Alex Cattoni — Copy Posse", "Wes McDowell"],
+            tools: ["land-book.com", "unbounce.com/landing-page-articles"],
+          },
+        },
+        "5f": {
+          title: "Sales Page Copy",
+          status: "Learn Now — Write & Ignite",
+          statusColor: "#5B8A6F",
+          items: [
+            "16 step sales page formula",
+            "Long form persuasion structure",
+            "Objection handling in copy",
+            "Offer presentation and pricing copy",
+            "Guarantee and risk reversal copy",
+          ],
+          resources: {
+            searches: [
+              "how to write a sales page beginner",
+              "sales page copywriting formula",
+              "Alex Cattoni sales page breakdown",
+            ],
+            creators: ["Alex Cattoni — Write & Ignite (your course)", "Joanna Wiebe — Copyhackers"],
+            tools: ["Alex Cattoni's swipe file vault (inside Write & Ignite)"],
+          },
+        },
+        "5g": {
+          title: "Micro Copy",
+          status: "Learn Now",
+          statusColor: "#5B8A6F",
+          items: [
+            "Button and CTA labels",
+            "Navigation text",
+            "Form field placeholders",
+            "Trust badges and guarantees",
+            "Error messages and confirmations",
+          ],
+          resources: {
+            searches: [
+              "micro copy UX writing ecommerce",
+              "button copy that converts",
+              "form copy design",
+            ],
+            creators: ["Wes McDowell — UX and copy"],
+            tools: ["goodemailcopy.com", "UX Writing Hub — uxwritinghub.com"],
+          },
+        },
+        "6a": {
+          title: "Email Marketing Copy",
+          status: "Awareness Now — Depth Later",
+          statusColor: "#7B5EA7",
+          items: [
+            "Welcome series structure",
+            "Abandoned cart sequences",
+            "Post purchase follow ups",
+            "Subject line strategy",
+            "Seasonal and promotional campaigns",
+          ],
+          unlock:
+            "Go deep after completing your first ecommerce portfolio piece. Course: Alex Cattoni — Own The Inbox",
+          resources: {
+            searches: [
+              "email copywriting beginner ecommerce",
+              "abandoned cart email copy",
+              "welcome email sequence ecommerce",
+            ],
+            creators: ["Alex Cattoni — Own The Inbox (later)", "Laura Belgray — Talking Shrimp"],
+            tools: ["reallygoodemail.com", "Mailchimp blog — free guides"],
+          },
+        },
+        "6b": {
+          title: "Social & Caption Copy",
+          status: "Awareness Now",
+          statusColor: "#7B5EA7",
+          items: [
+            "Caption structure and hooks",
+            "Platform specific tone (Instagram vs TikTok)",
+            "CTA in captions",
+            "Hashtag and discoverability copy",
+          ],
+          resources: {
+            searches: [
+              "Instagram caption copywriting tips",
+              "TikTok caption copy ecommerce",
+              "social media copy for brands",
+            ],
+            creators: ["Alex Cattoni — social copy content"],
+            tools: ["Facebook Ad Library", "Later.com blog"],
+          },
+        },
+        "6c": {
+          title: "Ad Copy",
+          status: "Awareness Now",
+          statusColor: "#7B5EA7",
+          items: [
+            "Meta ad copy structure",
+            "Hook and scroll stopping first line",
+            "Short form persuasion",
+            "Ad to landing page message match",
+          ],
+          resources: {
+            searches: [
+              "Facebook ad copy that converts",
+              "how to write Meta ads ecommerce",
+              "ad copywriting beginner",
+            ],
+            creators: ["Ben Heath — Facebook ad copy", "Alex Cattoni"],
+            tools: ["Facebook Ad Library — study real ads"],
+          },
+        },
+        "6d": {
+          title: "Blog & Content Copy",
+          status: "Awareness Now",
+          statusColor: "#7B5EA7",
+          items: [
+            "SEO informed blog structure",
+            "Content to conversion flow",
+            "Internal linking copy",
+            "Brand storytelling through content",
+          ],
+          resources: {
+            searches: [
+              "how to write a blog post that converts",
+              "SEO blog copywriting",
+              "content writing for ecommerce brands",
+            ],
+            creators: ["Backlinko — Brian Dean (SEO content)"],
+            tools: ["Shopify blog — content guides", "answerthepublic.com"],
+          },
+        },
+        "6e": {
+          title: "Sales Funnel Copy",
+          status: "Unlock Later 🔒",
+          statusColor: "#C0392B",
+          items: [
+            "Awareness stage content",
+            "Interest and consideration copy",
+            "Decision and action triggers",
+            "Retention and referral messaging",
+            "Upsell and order bump copy",
+          ],
+          unlock:
+            "Focus here only after completing three full ecommerce website projects and securing your first retainer client.",
+          resources: {
+            searches: [
+              "sales funnel copywriting guide",
+              "funnel copy strategy ecommerce",
+              "how to write copy for each funnel stage",
+            ],
+            creators: ["Alex Cattoni — funnel copy content", "Russell Brunson — funnel strategy"],
+            tools: ["clickfunnels.com/blog", "copyhackers.com"],
+          },
+        },
+      };
+
+      // ── LAYOUT ──
+      const CX = 700,
+        CY = 520;
+      const TRUNK_R = 90;
+
+      const branchAngles = {
+        b1: -120,
+        b2: -60,
+        b3: 0,
+        b4: 60,
+        b5: 120,
+        b6: 180,
+      };
+
+      const BRANCH_R = 310;
+      const SUB_R = 180;
+
+      const subConfig = {
+        b1: {subs: ["s1a", "s1b"], spread: 50},
+        b2: {subs: ["s2a", "s2b", "s2c"], spread: 45},
+        b3: {subs: ["s3a", "s3b"], spread: 50},
+        b4: {subs: ["s4a", "s4b", "s4c"], spread: 45},
+        b5: {subs: ["s5a", "s5b", "s5c", "s5d", "s5e", "s5f", "s5g"], spread: 28},
+        b6: {subs: ["s6a", "s6b", "s6c", "s6d", "s6e"], spread: 30},
+      };
+
+      function toRad(deg) {
+        return (deg * Math.PI) / 180;
+      }
+
+      function getCenter(el) {
+        const r = el.getBoundingClientRect();
+        const cr = document.getElementById("mapContainer").getBoundingClientRect();
+        return {
+          x: r.left - cr.left + r.width / 2,
+          y: r.top - cr.top + r.height / 2,
+        };
+      }
+
+      function positionNodes() {
+        const container = document.getElementById("mapContainer");
+        const W = container.offsetWidth;
+        const H = container.offsetHeight;
+        const cx = W / 2,
+          cy = H / 2;
+
+        // Position trunk
+        const trunk = document.getElementById("trunk");
+        trunk.style.left = cx - 90 + "px";
+        trunk.style.top = cy - 90 + "px";
+
+        // Position branches
+        Object.entries(branchAngles).forEach(([id, angle]) => {
+          const el = document.getElementById(id);
+          if (!el) return;
+          const rad = toRad(angle);
+          const bx = cx + BRANCH_R * Math.cos(rad);
+          const by = cy + BRANCH_R * Math.sin(rad);
+          const bw = el.offsetWidth;
+          const bh = el.offsetHeight;
+          el.style.left = bx - bw / 2 + "px";
+          el.style.top = by - bh / 2 + "px";
+          el.dataset.cx = bx;
+          el.dataset.cy = by;
+        });
+
+        // Position subs
+        Object.entries(subConfig).forEach(([bid, cfg]) => {
+          const bAngle = branchAngles[bid];
+          const bEl = document.getElementById(bid);
+          if (!bEl) return;
+          const bcx = parseFloat(bEl.dataset.cx);
+          const bcy = parseFloat(bEl.dataset.cy);
+          const n = cfg.subs.length;
+          const half = ((n - 1) / 2) * cfg.spread;
+
+          cfg.subs.forEach((sid, i) => {
+            const el = document.getElementById(sid);
+            if (!el) return;
+            const offset = -half + i * cfg.spread;
+            const subAngle = bAngle + offset;
+            const rad = toRad(subAngle);
+            const sx = bcx + SUB_R * Math.cos(rad);
+            const sy = bcy + SUB_R * Math.sin(rad);
+            const sw = el.offsetWidth;
+            const sh = el.offsetHeight;
+            el.style.left = sx - sw / 2 + "px";
+            el.style.top = sy - sh / 2 + "px";
+            el.dataset.cx = sx;
+            el.dataset.cy = sy;
+          });
+        });
+
+        drawLines();
+      }
+
+      function drawLines() {
+        const svg = document.getElementById("svgLines");
+        svg.innerHTML = "";
+        const container = document.getElementById("mapContainer");
+        const W = container.offsetWidth;
+        const H = container.offsetHeight;
+        svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+        const cx = W / 2,
+          cy = H / 2;
+
+        const branchColors = {
+          b1: "#5B8A6F",
+          b2: "#5B8A6F",
+          b3: "#5B8A6F",
+          b4: "#5B8A6F",
+          b5: "#5B8A6F",
+          b6: "#7B5EA7",
+        };
+
+        // Trunk to branches
+        Object.keys(branchAngles).forEach((bid) => {
+          const bEl = document.getElementById(bid);
+          if (!bEl) return;
+          const bcx = parseFloat(bEl.dataset.cx);
+          const bcy = parseFloat(bEl.dataset.cy);
+          const col = branchColors[bid];
+          const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+          const mx = (cx + bcx) / 2;
+          const my = (cy + bcy) / 2;
+          path.setAttribute("d", `M ${cx} ${cy} Q ${mx} ${cy} ${bcx} ${bcy}`);
+          path.setAttribute("stroke", col);
+          path.setAttribute("stroke-width", "2.5");
+          path.setAttribute("fill", "none");
+          path.setAttribute("opacity", "0.5");
+          svg.appendChild(path);
+        });
+
+        // Branches to subs
+        Object.entries(subConfig).forEach(([bid, cfg]) => {
+          const bEl = document.getElementById(bid);
+          if (!bEl) return;
+          const bcx = parseFloat(bEl.dataset.cx);
+          const bcy = parseFloat(bEl.dataset.cy);
+          const col = branchColors[bid];
+          cfg.subs.forEach((sid) => {
+            const sEl = document.getElementById(sid);
+            if (!sEl) return;
+            const scx = parseFloat(sEl.dataset.cx);
+            const scy = parseFloat(sEl.dataset.cy);
+            const isRed = sEl.querySelector(".s-red");
+            const lineCol = isRed ? "#C0392B" : col;
+            const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
+            line.setAttribute("x1", bcx);
+            line.setAttribute("y1", bcy);
+            line.setAttribute("x2", scx);
+            line.setAttribute("y2", scy);
+            line.setAttribute("stroke", lineCol);
+            line.setAttribute("stroke-width", "1.5");
+            line.setAttribute("opacity", "0.4");
+            line.setAttribute("stroke-dasharray", isRed ? "5,4" : "none");
+            svg.appendChild(line);
+          });
+        });
+      }
+
+      // ── PANEL ──
+      function openPanel(content) {
+        document.getElementById("panelContent").innerHTML = content;
+        document.getElementById("detailPanel").classList.add("open");
+        document.querySelectorAll("#detailPanel .check-item").forEach((item) => {
+          item.addEventListener("click", () => {
+            item.classList.toggle("done");
+            item.querySelector(".check-box").textContent = item.classList.contains("done")
+              ? "✓"
+              : "";
+            updateProgress();
+          });
+        });
+      }
+
+      function closePanel() {
+        document.getElementById("detailPanel").classList.remove("open");
+      }
+
+      function buildBranchPanel(branchId) {
+        const d = BRANCH_DATA[branchId];
+        if (!d) return;
+        openPanel(`
+    <div class="panel-tag">${d.tag}</div>
+    <div class="panel-title">${d.title}</div>
+    <div class="panel-desc">${d.desc}</div>
+    <div class="panel-section-title">Sub Topics</div>
+    <p style="font-size:12px;color:#aaa;line-height:1.6;">Click any sub-branch node on the map to explore its checklist and resources.</p>
+  `);
+      }
+
+      function buildSubPanel(subId) {
+        const d = SUB_DATA[subId];
+        if (!d) return;
+        const statusStyle = `color:${d.statusColor};font-weight:600;font-size:11px;margin-bottom:14px;`;
+        let html = `
+    <div class="panel-tag">Sub Topic</div>
+    <div class="panel-title">${d.title}</div>
+    <div style="${statusStyle}">${d.status}</div>
+    <div class="panel-section-title">Topics to Learn</div>
+    <ul class="checklist">
+      ${d.items
+        .map(
+          (item) => `
+        <li class="check-item">
+          <div class="check-box"></div>
+          <span class="check-label">${item}</span>
+        </li>
+      `,
+        )
+        .join("")}
+    </ul>
+  `;
+        if (d.unlock) {
+          html += `<div class="unlock-box">🔒 ${d.unlock}</div>`;
+        }
+        if (d.resources) {
+          html += `<div class="panel-section-title">Resources</div>`;
+          if (d.resources.searches) {
+            html += `<div class="resource-card">
+        <div class="resource-card-label">YouTube Search Terms</div>
+        <div class="resource-card-content"><ul>${d.resources.searches.map((s) => `<li>${s}</li>`).join("")}</ul></div>
+      </div>`;
+          }
+          if (d.resources.creators) {
+            html += `<div class="resource-card">
+        <div class="resource-card-label">Creators to Prioritise</div>
+        <div class="resource-card-content"><ul>${d.resources.creators.map((c) => `<li>${c}</li>`).join("")}</ul></div>
+      </div>`;
+          }
+          if (d.resources.tools) {
+            html += `<div class="resource-card">
+        <div class="resource-card-label">Tools & Resources</div>
+        <div class="resource-card-content"><ul>${d.resources.tools.map((t) => `<li>${t}</li>`).join("")}</ul></div>
+      </div>`;
+          }
+        }
+        openPanel(html);
+      }
+
+      // ── EVENTS ──
+      document.querySelectorAll(".branch-node").forEach((el) => {
+        el.addEventListener("click", () => buildBranchPanel(el.dataset.branch));
+      });
+      document.querySelectorAll(".sub-node").forEach((el) => {
+        el.addEventListener("click", (e) => {
+          e.stopPropagation();
+          buildSubPanel(el.dataset.sub);
+        });
+      });
+
+      // ── PROGRESS ──
+      function updateProgress() {
+        const all = document.querySelectorAll("#detailPanel .check-item").length;
+        // Count globally tracked checks
+        const done = document.querySelectorAll("#detailPanel .check-item.done").length;
+        // Simple visual feedback
+        const pct = all > 0 ? Math.round((done / all) * 100) : 0;
+        document.getElementById("progFill").style.width = pct + "%";
+        document.getElementById("progPct").textContent = pct + "%";
+      }
+
+      // ── INIT ──
+      window.addEventListener("load", () => {
+        setTimeout(positionNodes, 100);
+      });
+      window.addEventListener("resize", positionNodes);
+    </script>
+  </body>
+</html>

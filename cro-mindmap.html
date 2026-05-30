@@ -1,0 +1,1763 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Maya's CRO & Conversion Strategy Mindmap</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=DM+Sans:wght@300;400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      body {
+        background: #fef9fa;
+        font-family: "DM Sans", sans-serif;
+        min-height: 100vh;
+        overflow-x: hidden;
+      }
+
+      .top-bar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        z-index: 100;
+        background: white;
+        border-bottom: 2px solid #f2c4ce;
+        padding: 12px 24px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+      .top-title {
+        font-family: "Playfair Display", serif;
+        font-style: italic;
+        font-size: 15px;
+        color: #8b4d61;
+      }
+      .legend {
+        display: flex;
+        gap: 14px;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+      .legend-item {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 11px;
+        color: #555;
+      }
+      .leg-dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 3px;
+      }
+      .hint {
+        font-size: 10px;
+        color: #bbb;
+      }
+
+      .map-wrap {
+        padding-top: 70px;
+        width: 100%;
+        overflow: auto;
+        min-height: 100vh;
+        display: flex;
+        align-items: flex-start;
+        justify-content: center;
+        padding-bottom: 60px;
+      }
+      .map-container {
+        position: relative;
+        width: 1600px;
+        min-height: 1300px;
+        margin: 40px auto;
+      }
+
+      svg.connectors {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+        z-index: 0;
+      }
+
+      .trunk {
+        position: absolute;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #c97a8f, #8b4d61);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        box-shadow: 0 8px 32px rgba(139, 77, 97, 0.3);
+        z-index: 10;
+        cursor: default;
+        width: 190px;
+        height: 190px;
+      }
+      .trunk-text {
+        font-family: "Playfair Display", serif;
+        font-style: italic;
+        font-size: 12px;
+        color: white;
+        line-height: 1.4;
+        padding: 12px;
+      }
+
+      .branch-node {
+        position: absolute;
+        z-index: 10;
+        cursor: pointer;
+        transition: transform 0.2s;
+      }
+      .branch-node:hover {
+        transform: scale(1.05);
+      }
+      .branch-box {
+        border-radius: 14px;
+        padding: 10px 14px;
+        text-align: center;
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+        min-width: 130px;
+        max-width: 155px;
+      }
+      .branch-num {
+        font-size: 10px;
+        font-weight: 600;
+        letter-spacing: 2px;
+        margin-bottom: 4px;
+        opacity: 0.8;
+      }
+      .branch-label {
+        font-size: 11px;
+        font-weight: 600;
+        line-height: 1.3;
+      }
+      .branch-badge {
+        font-size: 8px;
+        margin-top: 5px;
+        padding: 2px 7px;
+        border-radius: 100px;
+        display: inline-block;
+        font-weight: 600;
+        background: rgba(255, 255, 255, 0.25);
+        color: white;
+      }
+
+      .b-green {
+        background: #5b8a6f;
+        color: white;
+      }
+      .b-purple {
+        background: #7b5ea7;
+        color: white;
+      }
+      .b-gold {
+        background: #b8860b;
+        color: white;
+      }
+
+      .sub-node {
+        position: absolute;
+        z-index: 8;
+        cursor: pointer;
+        transition: transform 0.2s;
+      }
+      .sub-node:hover {
+        transform: scale(1.04);
+      }
+      .sub-box {
+        border-radius: 10px;
+        padding: 7px 11px;
+        text-align: center;
+        box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+        min-width: 108px;
+        max-width: 130px;
+        border: 1.5px solid;
+      }
+      .sub-label {
+        font-size: 9.5px;
+        font-weight: 500;
+        line-height: 1.3;
+      }
+      .sub-status {
+        font-size: 7.5px;
+        margin-top: 3px;
+        font-weight: 600;
+      }
+
+      .s-green {
+        background: #eaf4ee;
+        border-color: #5b8a6f;
+        color: #2d5940;
+      }
+      .s-green .sub-status {
+        color: #5b8a6f;
+      }
+      .s-purple {
+        background: #f0ebf8;
+        border-color: #7b5ea7;
+        color: #3d2c6b;
+      }
+      .s-purple .sub-status {
+        color: #7b5ea7;
+      }
+      .s-red {
+        background: #fdecea;
+        border-color: #c0392b;
+        color: #7b1a12;
+      }
+      .s-red .sub-status {
+        color: #c0392b;
+      }
+      .s-gold {
+        background: #fffbea;
+        border-color: #b8860b;
+        color: #5c4400;
+      }
+      .s-gold .sub-status {
+        color: #b8860b;
+      }
+
+      .detail-panel {
+        position: fixed;
+        right: -400px;
+        top: 60px;
+        width: 360px;
+        height: calc(100vh - 60px);
+        background: white;
+        border-left: 2px solid #f2c4ce;
+        z-index: 200;
+        transition: right 0.3s ease;
+        overflow-y: auto;
+        padding: 24px 20px;
+      }
+      .detail-panel.open {
+        right: 0;
+      }
+      .panel-close {
+        position: absolute;
+        top: 14px;
+        right: 14px;
+        background: #f2c4ce;
+        border: none;
+        border-radius: 50%;
+        width: 28px;
+        height: 28px;
+        cursor: pointer;
+        font-size: 14px;
+        color: #8b4d61;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .panel-tag {
+        font-size: 9px;
+        letter-spacing: 3px;
+        text-transform: uppercase;
+        color: #c97a8f;
+        margin-bottom: 6px;
+      }
+      .panel-title {
+        font-family: "Playfair Display", serif;
+        font-size: 18px;
+        color: #8b4d61;
+        margin-bottom: 4px;
+        line-height: 1.3;
+        padding-right: 32px;
+      }
+      .panel-desc {
+        font-size: 12px;
+        color: #888;
+        line-height: 1.6;
+        margin-bottom: 16px;
+        padding-bottom: 16px;
+        border-bottom: 1px solid #f2c4ce;
+      }
+      .panel-section-title {
+        font-size: 10px;
+        letter-spacing: 2px;
+        text-transform: uppercase;
+        color: #c97a8f;
+        margin-bottom: 8px;
+        margin-top: 14px;
+      }
+      .checklist {
+        list-style: none;
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+      }
+      .check-item {
+        display: flex;
+        align-items: flex-start;
+        gap: 8px;
+        padding: 5px 0;
+        border-bottom: 1px solid #fdf0f3;
+        cursor: pointer;
+      }
+      .check-item:last-child {
+        border-bottom: none;
+      }
+      .check-box {
+        width: 16px;
+        height: 16px;
+        border-radius: 4px;
+        border: 1.5px solid #e8a0b0;
+        flex-shrink: 0;
+        margin-top: 1px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 10px;
+        color: white;
+        transition: all 0.15s;
+      }
+      .check-item.done .check-box {
+        background: #5b8a6f;
+        border-color: #5b8a6f;
+      }
+      .check-item.done .check-label {
+        text-decoration: line-through;
+        opacity: 0.45;
+      }
+      .check-label {
+        font-size: 12px;
+        color: #333;
+        line-height: 1.4;
+        flex: 1;
+      }
+      .unlock-box {
+        margin-top: 10px;
+        padding: 9px 12px;
+        background: #fdecea;
+        border-left: 3px solid #c0392b;
+        border-radius: 6px;
+        font-size: 11px;
+        color: #c0392b;
+        line-height: 1.5;
+      }
+      .resource-card {
+        padding: 10px 12px;
+        background: #fdf0f3;
+        border-radius: 8px;
+        margin-bottom: 8px;
+      }
+      .resource-card-label {
+        font-size: 8px;
+        letter-spacing: 2px;
+        text-transform: uppercase;
+        color: #c97a8f;
+        margin-bottom: 5px;
+      }
+      .resource-card-content {
+        font-size: 11px;
+        color: #444;
+        line-height: 1.6;
+      }
+      .resource-card-content li {
+        margin-left: 10px;
+        margin-bottom: 2px;
+      }
+
+      .keyword-section {
+        margin-top: 6px;
+      }
+      .keyword-group {
+        margin-bottom: 12px;
+      }
+      .keyword-group-title {
+        font-size: 9px;
+        letter-spacing: 2px;
+        text-transform: uppercase;
+        color: #b8860b;
+        margin-bottom: 6px;
+        font-weight: 600;
+      }
+      .keyword-item {
+        padding: 5px 8px;
+        background: #fffbea;
+        border: 1px solid #e8c84a;
+        border-radius: 6px;
+        margin-bottom: 4px;
+      }
+      .keyword-term {
+        font-size: 11px;
+        font-weight: 600;
+        color: #5c4400;
+      }
+      .keyword-def {
+        font-size: 10px;
+        color: #888;
+        line-height: 1.4;
+        margin-top: 1px;
+      }
+
+      .progress-bar-wrap {
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        z-index: 100;
+        background: white;
+        border-top: 1px solid #f2c4ce;
+        padding: 8px 24px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      .progress-label {
+        font-size: 11px;
+        color: #c97a8f;
+        font-weight: 600;
+        white-space: nowrap;
+      }
+      .progress-bar {
+        flex: 1;
+        height: 5px;
+        background: #f2c4ce;
+        border-radius: 100px;
+        overflow: hidden;
+      }
+      .progress-fill {
+        height: 100%;
+        background: linear-gradient(90deg, #c97a8f, #7b5ea7);
+        border-radius: 100px;
+        transition: width 0.4s ease;
+        width: 0%;
+      }
+      .progress-pct {
+        font-size: 11px;
+        color: #888;
+        white-space: nowrap;
+      }
+    </style>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="top-bar">
+      <div class="top-title">Maya's CRO & Conversion Strategy Mindmap ✿</div>
+      <div class="legend">
+        <div class="legend-item">
+          <div class="leg-dot" style="background: #5b8a6f"></div>
+          Learn now
+        </div>
+        <div class="legend-item">
+          <div class="leg-dot" style="background: #7b5ea7"></div>
+          Awareness now
+        </div>
+        <div class="legend-item">
+          <div class="leg-dot" style="background: #c0392b"></div>
+          Unlock later
+        </div>
+        <div class="legend-item">
+          <div class="leg-dot" style="background: #b8860b"></div>
+          Keywords
+        </div>
+      </div>
+      <div class="hint">Click any node to explore</div>
+    </div>
+    <div class="links-to-pages">
+      <a href="/"><h3>Back</h3></a>
+    </div>
+    <div class="map-wrap">
+      <div class="map-container" id="mapContainer">
+        <svg class="connectors" id="svgLines"></svg>
+
+        <div class="trunk" id="trunk">
+          <div class="trunk-text">Conversion<br />Strategy<br />&amp; CRO for<br />Ecommerce</div>
+        </div>
+
+        <!-- BRANCHES -->
+        <div class="branch-node" id="b1" data-branch="1">
+          <div class="branch-box b-green">
+            <div class="branch-num">01</div>
+            <div class="branch-label">Conversion Strategy Fundamentals</div>
+            <div class="branch-badge">Start Here</div>
+          </div>
+        </div>
+        <div class="branch-node" id="b2" data-branch="2">
+          <div class="branch-box b-green">
+            <div class="branch-num">02</div>
+            <div class="branch-label">Ecommerce Funnel Strategy</div>
+            <div class="branch-badge">Priority</div>
+          </div>
+        </div>
+        <div class="branch-node" id="b3" data-branch="3">
+          <div class="branch-box b-green">
+            <div class="branch-num">03</div>
+            <div class="branch-label">CRO Auditing</div>
+            <div class="branch-badge">Core Offer</div>
+          </div>
+        </div>
+        <div class="branch-node" id="b4" data-branch="4">
+          <div class="branch-box b-green">
+            <div class="branch-num">04</div>
+            <div class="branch-label">Trust & Persuasion Architecture</div>
+            <div class="branch-badge">Priority</div>
+          </div>
+        </div>
+        <div class="branch-node" id="b5" data-branch="5">
+          <div class="branch-box b-purple">
+            <div class="branch-num">05</div>
+            <div class="branch-label">Data & Performance Thinking</div>
+            <div class="branch-badge">Awareness Now</div>
+          </div>
+        </div>
+        <div class="branch-node" id="b6" data-branch="6">
+          <div class="branch-box b-purple">
+            <div class="branch-num">06</div>
+            <div class="branch-label">CRO Tools & Testing</div>
+            <div class="branch-badge">Awareness Now</div>
+          </div>
+        </div>
+        <div class="branch-node" id="bk" data-branch="k">
+          <div class="branch-box b-gold">
+            <div class="branch-num">✦</div>
+            <div class="branch-label">Keywords Glossary</div>
+            <div class="branch-badge">Reference</div>
+          </div>
+        </div>
+
+        <!-- B1 SUBS -->
+        <div class="sub-node" id="s1a" data-sub="1a">
+          <div class="sub-box s-green">
+            <div class="sub-label">What is Conversion Rate</div>
+            <div class="sub-status">Now ●</div>
+          </div>
+        </div>
+        <div class="sub-node" id="s1b" data-sub="1b">
+          <div class="sub-box s-green">
+            <div class="sub-label">The Conversion Brief</div>
+            <div class="sub-status">Now ●</div>
+          </div>
+        </div>
+        <div class="sub-node" id="s1c" data-sub="1c">
+          <div class="sub-box s-green">
+            <div class="sub-label">Single Page Goal Setting</div>
+            <div class="sub-status">Now ●</div>
+          </div>
+        </div>
+        <div class="sub-node" id="s1d" data-sub="1d">
+          <div class="sub-box s-green">
+            <div class="sub-label">Customer Decision Journey</div>
+            <div class="sub-status">Now ●</div>
+          </div>
+        </div>
+        <div class="sub-node" id="s1e" data-sub="1e">
+          <div class="sub-box s-green">
+            <div class="sub-label">Objection Mapping</div>
+            <div class="sub-status">Now ●</div>
+          </div>
+        </div>
+
+        <!-- B2 SUBS -->
+        <div class="sub-node" id="s2a" data-sub="2a">
+          <div class="sub-box s-green">
+            <div class="sub-label">How Ecommerce Pages Connect</div>
+            <div class="sub-status">Now ●</div>
+          </div>
+        </div>
+        <div class="sub-node" id="s2b" data-sub="2b">
+          <div class="sub-box s-green">
+            <div class="sub-label">Full Funnel Walkthrough</div>
+            <div class="sub-status">Now ●</div>
+          </div>
+        </div>
+        <div class="sub-node" id="s2c" data-sub="2c">
+          <div class="sub-box s-green">
+            <div class="sub-label">Drop Off Points by Stage</div>
+            <div class="sub-status">Now ●</div>
+          </div>
+        </div>
+        <div class="sub-node" id="s2d" data-sub="2d">
+          <div class="sub-box s-green">
+            <div class="sub-label">Page Sequence Design</div>
+            <div class="sub-status">Now ●</div>
+          </div>
+        </div>
+        <div class="sub-node" id="s2e" data-sub="2e">
+          <div class="sub-box s-green">
+            <div class="sub-label">Above the Fold Strategy</div>
+            <div class="sub-status">Now ●</div>
+          </div>
+        </div>
+
+        <!-- B3 SUBS -->
+        <div class="sub-node" id="s3a" data-sub="3a">
+          <div class="sub-box s-green">
+            <div class="sub-label">What a CRO Audit Is</div>
+            <div class="sub-status">Now ●</div>
+          </div>
+        </div>
+        <div class="sub-node" id="s3b" data-sub="3b">
+          <div class="sub-box s-green">
+            <div class="sub-label">Six Step Order of Operations</div>
+            <div class="sub-status">Now ●</div>
+          </div>
+        </div>
+        <div class="sub-node" id="s3c" data-sub="3c">
+          <div class="sub-box s-green">
+            <div class="sub-label">Identifying Conversion Leaks</div>
+            <div class="sub-status">Now ●</div>
+          </div>
+        </div>
+        <div class="sub-node" id="s3d" data-sub="3d">
+          <div class="sub-box s-green">
+            <div class="sub-label">Competitive Benchmarking</div>
+            <div class="sub-status">Now ●</div>
+          </div>
+        </div>
+        <div class="sub-node" id="s3e" data-sub="3e">
+          <div class="sub-box s-green">
+            <div class="sub-label">Presenting Audit Findings</div>
+            <div class="sub-status">Now ●</div>
+          </div>
+        </div>
+
+        <!-- B4 SUBS -->
+        <div class="sub-node" id="s4a" data-sub="4a">
+          <div class="sub-box s-green">
+            <div class="sub-label">Trust Signals by Page Type</div>
+            <div class="sub-status">Now ●</div>
+          </div>
+        </div>
+        <div class="sub-node" id="s4b" data-sub="4b">
+          <div class="sub-box s-green">
+            <div class="sub-label">Social Proof Strategy</div>
+            <div class="sub-status">Now ●</div>
+          </div>
+        </div>
+        <div class="sub-node" id="s4c" data-sub="4c">
+          <div class="sub-box s-green">
+            <div class="sub-label">Guarantee & Risk Reversal</div>
+            <div class="sub-status">Now ●</div>
+          </div>
+        </div>
+        <div class="sub-node" id="s4d" data-sub="4d">
+          <div class="sub-box s-green">
+            <div class="sub-label">Authority Signals</div>
+            <div class="sub-status">Now ●</div>
+          </div>
+        </div>
+        <div class="sub-node" id="s4e" data-sub="4e">
+          <div class="sub-box s-green">
+            <div class="sub-label">Objection Mapping per Page</div>
+            <div class="sub-status">Now ●</div>
+          </div>
+        </div>
+
+        <!-- B5 SUBS -->
+        <div class="sub-node" id="s5a" data-sub="5a">
+          <div class="sub-box s-purple">
+            <div class="sub-label">Shopify Analytics Basics</div>
+            <div class="sub-status">Awareness ●</div>
+          </div>
+        </div>
+        <div class="sub-node" id="s5b" data-sub="5b">
+          <div class="sub-box s-purple">
+            <div class="sub-label">Key Metrics — Bounce, Scroll, Time</div>
+            <div class="sub-status">Awareness ●</div>
+          </div>
+        </div>
+        <div class="sub-node" id="s5c" data-sub="5c">
+          <div class="sub-box s-purple">
+            <div class="sub-label">Identifying Underperforming Pages</div>
+            <div class="sub-status">Awareness ●</div>
+          </div>
+        </div>
+        <div class="sub-node" id="s5d" data-sub="5d">
+          <div class="sub-box s-purple">
+            <div class="sub-label">Setting Conversion Baselines</div>
+            <div class="sub-status">Awareness ●</div>
+          </div>
+        </div>
+        <div class="sub-node" id="s5e" data-sub="5e">
+          <div class="sub-box s-purple">
+            <div class="sub-label">Before & After Case Studies</div>
+            <div class="sub-status">Awareness ●</div>
+          </div>
+        </div>
+
+        <!-- B6 SUBS -->
+        <div class="sub-node" id="s6a" data-sub="6a">
+          <div class="sub-box s-purple">
+            <div class="sub-label">Heatmaps & Session Recordings</div>
+            <div class="sub-status">Awareness ●</div>
+          </div>
+        </div>
+        <div class="sub-node" id="s6b" data-sub="6b">
+          <div class="sub-box s-purple">
+            <div class="sub-label">A/B Testing Basics</div>
+            <div class="sub-status">Awareness ●</div>
+          </div>
+        </div>
+        <div class="sub-node" id="s6c" data-sub="6c">
+          <div class="sub-box s-red">
+            <div class="sub-label">Multivariate Testing</div>
+            <div class="sub-status">Unlock Later 🔒</div>
+          </div>
+        </div>
+        <div class="sub-node" id="s6d" data-sub="6d">
+          <div class="sub-box s-purple">
+            <div class="sub-label">Google Analytics 4 Basics</div>
+            <div class="sub-status">Awareness ●</div>
+          </div>
+        </div>
+        <div class="sub-node" id="s6e" data-sub="6e">
+          <div class="sub-box s-purple">
+            <div class="sub-label">Shopify CRO Apps Overview</div>
+            <div class="sub-status">Awareness ●</div>
+          </div>
+        </div>
+
+        <!-- KEYWORDS SUBS -->
+        <div class="sub-node" id="ska" data-sub="ka">
+          <div class="sub-box s-gold">
+            <div class="sub-label">Conversion Metrics</div>
+            <div class="sub-status">Reference ✦</div>
+          </div>
+        </div>
+        <div class="sub-node" id="skb" data-sub="kb">
+          <div class="sub-box s-gold">
+            <div class="sub-label">Funnel Terms</div>
+            <div class="sub-status">Reference ✦</div>
+          </div>
+        </div>
+        <div class="sub-node" id="skc" data-sub="kc">
+          <div class="sub-box s-gold">
+            <div class="sub-label">CRO Terms</div>
+            <div class="sub-status">Reference ✦</div>
+          </div>
+        </div>
+        <div class="sub-node" id="skd" data-sub="kd">
+          <div class="sub-box s-gold">
+            <div class="sub-label">Trust & Persuasion Terms</div>
+            <div class="sub-status">Reference ✦</div>
+          </div>
+        </div>
+        <div class="sub-node" id="ske" data-sub="ke">
+          <div class="sub-box s-gold">
+            <div class="sub-label">Design & UX Terms</div>
+            <div class="sub-status">Reference ✦</div>
+          </div>
+        </div>
+        <div class="sub-node" id="skf" data-sub="kf">
+          <div class="sub-box s-gold">
+            <div class="sub-label">Analytics Terms</div>
+            <div class="sub-status">Reference ✦</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="detail-panel" id="detailPanel">
+      <button class="panel-close" onclick="closePanel()">✕</button>
+      <div id="panelContent"></div>
+    </div>
+
+    <div class="progress-bar-wrap">
+      <div class="progress-label">Roadmap Progress</div>
+      <div class="progress-bar"><div class="progress-fill" id="progFill"></div></div>
+      <div class="progress-pct" id="progPct">0%</div>
+    </div>
+
+    <script>
+      const BRANCH_DATA = {
+        1: {
+          title: "Conversion Strategy Fundamentals",
+          tag: "Branch 01",
+          desc: "Before you touch any website you need to think like a strategist. This branch teaches you the foundational thinking that happens before any design or copy work begins — understanding conversion, writing briefs, and mapping customer journeys.",
+        },
+        2: {
+          title: "Ecommerce Funnel Strategy",
+          tag: "Branch 02",
+          desc: "Once you understand conversion at a page level you zoom out and learn how all the pages connect as a system. This branch teaches you to think across the entire ecommerce funnel from homepage to checkout.",
+        },
+        3: {
+          title: "CRO Auditing",
+          tag: "Branch 03",
+          desc: "This is your most important practical skill and the foundation of your agency offer. A CRO audit systematically identifies exactly where and why a website is losing customers — and what needs to change.",
+        },
+        4: {
+          title: "Trust & Persuasion Architecture",
+          tag: "Branch 04",
+          desc: "Good conversion design is about strategically placing the right trust signals at the right moments in the customer journey. This branch teaches you to architect trust and address objections across every page.",
+        },
+        5: {
+          title: "Data & Performance Thinking",
+          tag: "Branch 05",
+          desc: "You cannot improve what you cannot measure. This branch teaches you to read the data behind a website so you can identify problems before a client tells you — and prove your results after you fix them.",
+        },
+        6: {
+          title: "CRO Tools & Testing",
+          tag: "Branch 06",
+          desc: "This branch introduces the tools that professional conversion strategists use — heatmaps, session recordings, and testing tools — and teaches you enough about testing to add real credibility to your offer.",
+        },
+        k: {
+          title: "Keywords Glossary",
+          tag: "Reference Node",
+          desc: "All the key terms you need to understand fluently when working in conversion strategy and CRO. Click each sub-node to explore a keyword category.",
+        },
+      };
+
+      const SUB_DATA = {
+        "1a": {
+          title: "What is Conversion Rate",
+          status: "Learn Now",
+          statusColor: "#5B8A6F",
+          items: [
+            "Definition of conversion rate",
+            "How to calculate conversion rate",
+            "What counts as a conversion on different page types",
+            "Industry average conversion rates for ecommerce",
+            "Why conversion rate is the most important metric you track",
+          ],
+          resources: {
+            searches: [
+              "what is conversion rate ecommerce",
+              "how to calculate conversion rate Shopify",
+              "ecommerce conversion rate benchmarks",
+            ],
+            creators: ["ConversionXL — YouTube", "Shopify Academy"],
+            tools: ["cxl.com — free beginner guides", "Shopify Analytics dashboard"],
+          },
+        },
+        "1b": {
+          title: "The Conversion Brief",
+          status: "Learn Now",
+          statusColor: "#5B8A6F",
+          items: [
+            "What a conversion brief is and why it comes before all work",
+            "The six questions every conversion brief must answer",
+            "How to write a brief for a homepage vs product page",
+            "Using the brief to guide copy and design decisions",
+            "Presenting the brief to a client before work begins",
+          ],
+          resources: {
+            searches: [
+              "conversion brief template copywriting",
+              "how to brief a landing page",
+              "conversion strategy document ecommerce",
+            ],
+            creators: ["Alex Cattoni — strategy content", "ConversionXL"],
+            tools: ["Notion — brief templates", "Google Docs — brief structure"],
+          },
+        },
+        "1c": {
+          title: "Single Page Goal Setting",
+          status: "Learn Now",
+          statusColor: "#5B8A6F",
+          items: [
+            "Why every page can only have one primary goal",
+            "Identifying the goal of homepage vs product vs landing page",
+            "How competing goals kill conversion",
+            "Setting a measurable goal before designing",
+            "Aligning copy, design and CTA to one goal",
+          ],
+          resources: {
+            searches: [
+              "single goal landing page conversion",
+              "how to set page conversion goals",
+              "ecommerce page objectives",
+            ],
+            creators: ["Wes McDowell", "ConversionXL"],
+            tools: ["cxl.com", "hotjar.com"],
+          },
+        },
+        "1d": {
+          title: "Customer Decision Journey",
+          status: "Learn Now",
+          statusColor: "#5B8A6F",
+          items: [
+            "The stages of a customer decision — awareness, consideration, decision",
+            "What a customer needs to think, feel and believe before buying",
+            "Mapping the emotional journey of an ecommerce customer",
+            "How journey stage affects what copy and design you use",
+            "Aligning page content to the right journey stage",
+          ],
+          resources: {
+            searches: [
+              "customer decision journey ecommerce",
+              "buyer journey mapping web design",
+              "how customers decide to buy online",
+            ],
+            creators: ["NNGroup — YouTube", "ConversionXL"],
+            tools: ["Miro — journey mapping", "nngroup.com — free articles"],
+          },
+        },
+        "1e": {
+          title: "Objection Mapping",
+          status: "Learn Now",
+          statusColor: "#5B8A6F",
+          items: [
+            "What objections are and why they kill conversion",
+            "Common ecommerce objections — price, trust, fit, urgency",
+            "How to identify objections from customer reviews and comments",
+            "Mapping objections to specific page sections",
+            "Writing copy and designing elements that resolve each objection",
+          ],
+          resources: {
+            searches: [
+              "objection handling copywriting ecommerce",
+              "how to address customer objections on a website",
+              "ecommerce trust and objection copy",
+            ],
+            creators: ["Alex Cattoni — Copy Posse", "Joanna Wiebe — Copyhackers"],
+            tools: ["copyhackers.com", "Reddit — niche forums for real objections"],
+          },
+        },
+        "2a": {
+          title: "How Ecommerce Pages Connect",
+          status: "Learn Now",
+          statusColor: "#5B8A6F",
+          items: [
+            "Homepage — collection — product — cart — checkout as a system",
+            "How each page receives traffic and passes it forward",
+            "Message continuity across the funnel",
+            "What breaks the flow between pages",
+            "Designing each page with the next step in mind",
+          ],
+          resources: {
+            searches: [
+              "ecommerce funnel pages explained",
+              "Shopify store funnel structure",
+              "how ecommerce pages connect",
+            ],
+            creators: ["Shopify Academy — CRO path", "ConversionXL"],
+            tools: ["Baymard Institute — baymard.com", "Shopify Analytics — funnel reports"],
+          },
+        },
+        "2b": {
+          title: "Full Funnel Walkthrough",
+          status: "Learn Now",
+          statusColor: "#5B8A6F",
+          items: [
+            "Homepage job — build trust and direct traffic",
+            "Collection page job — organise and filter toward product",
+            "Product page job — overcome objections and sell",
+            "Cart page job — confirm decision and reduce abandonment",
+            "Checkout job — remove all friction and complete purchase",
+          ],
+          resources: {
+            searches: [
+              "ecommerce full funnel walkthrough",
+              "Shopify funnel optimisation",
+              "homepage to checkout conversion strategy",
+            ],
+            creators: ["Wes McDowell", "Baymard Institute"],
+            tools: ["baymard.com — free research", "Shopify Academy"],
+          },
+        },
+        "2c": {
+          title: "Drop Off Points by Stage",
+          status: "Learn Now",
+          statusColor: "#5B8A6F",
+          items: [
+            "Where most ecommerce customers leave and why",
+            "Homepage bounce — unclear value proposition",
+            "Collection drop off — poor navigation and filtering",
+            "Product page abandonment — unresolved objections",
+            "Cart abandonment — unexpected costs and friction",
+          ],
+          resources: {
+            searches: [
+              "ecommerce drop off points funnel",
+              "cart abandonment reasons",
+              "why customers leave ecommerce sites",
+            ],
+            creators: ["Baymard Institute", "ConversionXL"],
+            tools: ["baymard.com", "hotjar.com — session recordings"],
+          },
+        },
+        "2d": {
+          title: "Page Sequence Design",
+          status: "Learn Now",
+          statusColor: "#5B8A6F",
+          items: [
+            "Designing pages that naturally lead to the next step",
+            "CTA strategy across the funnel",
+            "Internal linking and navigation as conversion tools",
+            "Breadcrumb and progress signals",
+            "Making the next step obvious at every stage",
+          ],
+          resources: {
+            searches: [
+              "page sequence conversion design",
+              "ecommerce internal linking strategy",
+              "navigation design for conversion",
+            ],
+            creators: ["Wes McDowell", "NNGroup"],
+            tools: ["hotjar.com", "Microsoft Clarity"],
+          },
+        },
+        "2e": {
+          title: "Above the Fold Strategy",
+          status: "Learn Now",
+          statusColor: "#5B8A6F",
+          items: [
+            "What above the fold means and why it matters",
+            "What must appear above the fold on each page type",
+            "Hero section conversion essentials",
+            "First impression metrics — time to value",
+            "Testing above the fold elements",
+          ],
+          resources: {
+            searches: [
+              "above the fold conversion strategy",
+              "hero section ecommerce best practices",
+              "first fold web design conversion",
+            ],
+            creators: ["Wes McDowell", "ConversionXL"],
+            tools: ["Google PageSpeed Insights", "hotjar.com scroll maps"],
+          },
+        },
+        "3a": {
+          title: "What a CRO Audit Is",
+          status: "Learn Now",
+          statusColor: "#5B8A6F",
+          items: [
+            "Definition and purpose of a CRO audit",
+            "What a CRO audit covers — copy, design, UX, trust, funnel",
+            "The difference between a design critique and a CRO audit",
+            "Who needs a CRO audit and when",
+            "How to position an audit as your entry offer",
+          ],
+          resources: {
+            searches: [
+              "what is a CRO audit",
+              "how to do a conversion rate audit",
+              "ecommerce CRO audit explained",
+            ],
+            creators: ["ConversionXL — YouTube", "Wes McDowell — site audits"],
+            tools: ["cxl.com — audit guides", "hotjar.com"],
+          },
+        },
+        "3b": {
+          title: "Six Step Order of Operations",
+          status: "Learn Now",
+          statusColor: "#5B8A6F",
+          items: [
+            "Step 1 — Research the brand and customer",
+            "Step 2 — Write the conversion brief",
+            "Step 3 — Write copy first before designing",
+            "Step 4 — Wireframe the layout in Figma",
+            "Step 5 — Apply visual design",
+            "Step 6 — CRO review of your own work",
+          ],
+          resources: {
+            searches: [
+              "conversion design process ecommerce",
+              "how to approach a website redesign strategically",
+              "CRO process step by step",
+            ],
+            creators: ["Alex Cattoni — strategy content", "Wes McDowell"],
+            tools: ["Figma — wireframing", "Notion — brief and research templates"],
+          },
+        },
+        "3c": {
+          title: "Identifying Conversion Leaks",
+          status: "Learn Now",
+          statusColor: "#5B8A6F",
+          items: [
+            "What a conversion leak is",
+            "Common leaks — unclear CTA, weak headline, no social proof",
+            "Using heatmaps to find leaks visually",
+            "Using session recordings to watch real drop off",
+            "Building a leak report for a client",
+          ],
+          resources: {
+            searches: [
+              "conversion leak audit ecommerce",
+              "how to find where website loses customers",
+              "CRO leak identification",
+            ],
+            creators: ["Wes McDowell — critique videos", "ConversionXL"],
+            tools: ["Microsoft Clarity — free", "hotjar.com free plan", "baymard.com"],
+          },
+        },
+        "3d": {
+          title: "Competitive Benchmarking",
+          status: "Learn Now",
+          statusColor: "#5B8A6F",
+          items: [
+            "How to choose the right benchmark competitor",
+            "What to analyse on a competitor site — copy, design, trust, flow",
+            "Building a benchmark comparison document",
+            "Using benchmarking to justify your recommendations",
+            "Sundae Skin Co vs Pastry as your first live exercise",
+          ],
+          resources: {
+            searches: [
+              "competitor website analysis CRO",
+              "benchmarking ecommerce websites",
+              "how to compare websites for conversion",
+            ],
+            creators: ["Wes McDowell", "Flux Academy"],
+            tools: ["similarweb.com", "Facebook Ad Library", "Study Sundae Skin Co live"],
+          },
+        },
+        "3e": {
+          title: "Presenting Audit Findings",
+          status: "Learn Now",
+          statusColor: "#5B8A6F",
+          items: [
+            "Structuring an audit presentation",
+            "Leading with the problem before the solution",
+            "Using before and after visuals",
+            "Prioritising recommendations by impact",
+            "Turning the audit into a paid rebuild proposal",
+          ],
+          resources: {
+            searches: [
+              "how to present a website audit to a client",
+              "CRO audit presentation structure",
+              "freelance website audit delivery",
+            ],
+            creators: ["Alex Cattoni — client communication content"],
+            tools: [
+              "Loom — screen recording for audit walkthroughs",
+              "Notion — audit report template",
+              "Google Slides — presentation",
+            ],
+          },
+        },
+        "4a": {
+          title: "Trust Signals by Page Type",
+          status: "Learn Now",
+          statusColor: "#5B8A6F",
+          items: [
+            "What trust signals are and why they matter",
+            "Homepage trust — brand story, press mentions, certifications",
+            "Product page trust — reviews, ingredients, guarantees",
+            "Checkout trust — security badges, payment icons",
+            "Where to place each trust signal for maximum effect",
+          ],
+          resources: {
+            searches: [
+              "trust signals ecommerce design",
+              "where to place trust badges on website",
+              "ecommerce homepage trust elements",
+            ],
+            creators: ["Baymard Institute", "Wes McDowell"],
+            tools: ["baymard.com — trust signal research", "Study Sundae Skin Co trust placement"],
+          },
+        },
+        "4b": {
+          title: "Social Proof Strategy",
+          status: "Learn Now",
+          statusColor: "#5B8A6F",
+          items: [
+            "Types of social proof — reviews, UGC, numbers, testimonials",
+            "Where each type belongs in the funnel",
+            "Displaying reviews strategically not randomly",
+            "UGC and before and after content in skincare",
+            "Using social proof to address specific objections",
+          ],
+          resources: {
+            searches: [
+              "social proof strategy ecommerce",
+              "how to display reviews on Shopify",
+              "UGC ecommerce conversion",
+            ],
+            creators: ["Wes McDowell", "Baymard Institute"],
+            tools: ["baymard.com", "Study Sundae Skin Co social proof"],
+          },
+        },
+        "4c": {
+          title: "Guarantee & Risk Reversal",
+          status: "Learn Now",
+          statusColor: "#5B8A6F",
+          items: [
+            "What risk reversal is and how it works",
+            "Types of guarantees — money back, satisfaction, results",
+            "Where to place guarantees on a page",
+            "Writing guarantee copy that actually reassures",
+            "How a strong guarantee increases conversion",
+          ],
+          resources: {
+            searches: [
+              "guarantee copy ecommerce conversion",
+              "risk reversal copywriting",
+              "money back guarantee placement ecommerce",
+            ],
+            creators: ["Alex Cattoni — Copy Posse", "ConversionXL"],
+            tools: ["copyhackers.com", "Study brands with strong guarantees"],
+          },
+        },
+        "4d": {
+          title: "Authority Signals",
+          status: "Learn Now",
+          statusColor: "#5B8A6F",
+          items: [
+            "What makes a brand feel authoritative online",
+            "Press and media mentions",
+            "Founder story and expertise signals",
+            "Certification and ingredient transparency",
+            "How authority reduces purchase hesitation",
+          ],
+          resources: {
+            searches: [
+              "authority signals ecommerce website",
+              "how to build brand authority online",
+              "credibility signals web design",
+            ],
+            creators: ["Wes McDowell", "ConversionXL"],
+            tools: ["baymard.com", "Study Sundae Skin Co authority positioning"],
+          },
+        },
+        "4e": {
+          title: "Objection Mapping per Page",
+          status: "Learn Now",
+          statusColor: "#5B8A6F",
+          items: [
+            "Different objections arise on different pages",
+            "Homepage objections — is this brand legit?",
+            "Product page objections — will this work for me?",
+            "Cart objections — is this worth the price?",
+            "Checkout objections — is this safe to pay?",
+          ],
+          resources: {
+            searches: [
+              "objection mapping ecommerce pages",
+              "customer objections by funnel stage",
+              "how to address objections on product page",
+            ],
+            creators: ["Alex Cattoni", "Joanna Wiebe — Copyhackers"],
+            tools: ["copyhackers.com", "Reddit skincare communities — real objections"],
+          },
+        },
+        "5a": {
+          title: "Shopify Analytics Basics",
+          status: "Awareness Now",
+          statusColor: "#7B5EA7",
+          items: [
+            "Navigating the Shopify Analytics dashboard",
+            "Sessions, visitors and pageviews",
+            "Conversion rate in Shopify reports",
+            "Top landing pages and exit pages",
+            "Online store sessions by traffic source",
+          ],
+          resources: {
+            searches: [
+              "Shopify analytics beginner guide",
+              "how to read Shopify reports",
+              "Shopify dashboard tutorial",
+            ],
+            creators: ["Shopify Academy", "Shopify YouTube channel"],
+            tools: ["Shopify Analytics — built in", "Shopify Help Centre"],
+          },
+        },
+        "5b": {
+          title: "Key Metrics — Bounce, Scroll, Time",
+          status: "Awareness Now",
+          statusColor: "#7B5EA7",
+          items: [
+            "Bounce rate — what it means and what causes it",
+            "Time on page — what engagement looks like",
+            "Scroll depth — are people reading the full page",
+            "Click through rate on CTAs",
+            "How to prioritise which metric to fix first",
+          ],
+          resources: {
+            searches: [
+              "bounce rate ecommerce meaning",
+              "scroll depth analytics",
+              "time on page ecommerce benchmarks",
+            ],
+            creators: ["ConversionXL", "Google Analytics YouTube"],
+            tools: ["Microsoft Clarity — free scroll and click data", "Google Analytics 4"],
+          },
+        },
+        "5c": {
+          title: "Identifying Underperforming Pages",
+          status: "Awareness Now",
+          statusColor: "#7B5EA7",
+          items: [
+            "How to find your worst performing pages from data",
+            "High traffic low conversion pages — the priority",
+            "Exit rate vs bounce rate for diagnosis",
+            "Using session recordings to understand why",
+            "Building a priority list for a client audit",
+          ],
+          resources: {
+            searches: [
+              "how to find underperforming pages analytics",
+              "ecommerce page performance analysis",
+              "Shopify low conversion page fix",
+            ],
+            creators: ["ConversionXL", "Shopify Academy"],
+            tools: ["Microsoft Clarity", "hotjar.com", "Shopify Analytics"],
+          },
+        },
+        "5d": {
+          title: "Setting Conversion Baselines",
+          status: "Awareness Now",
+          statusColor: "#7B5EA7",
+          items: [
+            "Why you must measure before you change anything",
+            "How to record a baseline conversion rate",
+            "Documenting traffic, sessions and revenue before work",
+            "Setting the baseline as part of client onboarding",
+            "Using the baseline to prove results after the project",
+          ],
+          resources: {
+            searches: [
+              "setting conversion rate baseline",
+              "how to document website metrics before redesign",
+              "CRO baseline measurement",
+            ],
+            creators: ["ConversionXL"],
+            tools: ["Google Sheets — baseline tracker", "Shopify Analytics", "Microsoft Clarity"],
+          },
+        },
+        "5e": {
+          title: "Before & After Case Studies",
+          status: "Awareness Now",
+          statusColor: "#7B5EA7",
+          items: [
+            "What makes a strong before and after case study",
+            "Documenting the problem, solution and result",
+            "Using screenshots as visual proof",
+            "Presenting percentage improvements",
+            "Turning case studies into portfolio and pitch assets",
+          ],
+          resources: {
+            searches: [
+              "CRO case study examples",
+              "how to write a before and after case study",
+              "freelance portfolio case study structure",
+            ],
+            creators: ["Alex Cattoni — portfolio content", "ConversionXL case studies"],
+            tools: ["Notion — case study template", "Loom — walkthrough video"],
+          },
+        },
+        "6a": {
+          title: "Heatmaps & Session Recordings",
+          status: "Awareness Now",
+          statusColor: "#7B5EA7",
+          items: [
+            "What heatmaps show — click, scroll and move maps",
+            "How to read a heatmap for conversion insights",
+            "What session recordings reveal about real user behaviour",
+            "Setting up Microsoft Clarity for free",
+            "Using heatmap data in your audit report",
+          ],
+          resources: {
+            searches: [
+              "heatmap analysis ecommerce",
+              "how to use hotjar for CRO",
+              "Microsoft Clarity tutorial beginner",
+            ],
+            creators: ["ConversionXL — heatmap content", "Wes McDowell"],
+            tools: ["Microsoft Clarity — free", "hotjar.com — free plan", "Crazy Egg"],
+          },
+        },
+        "6b": {
+          title: "A/B Testing Basics",
+          status: "Awareness Now",
+          statusColor: "#7B5EA7",
+          items: [
+            "What A/B testing is and how it works",
+            "What elements to test — headlines, CTAs, layouts",
+            "How long to run a test",
+            "Reading basic test results",
+            "When to trust your instincts vs when to test",
+          ],
+          resources: {
+            searches: [
+              "AB testing basics ecommerce",
+              "how to AB test a landing page",
+              "conversion testing beginner",
+            ],
+            creators: ["ConversionXL — YouTube", "Google Optimize tutorials"],
+            tools: ["Google Optimize — free", "Shopify built in analytics"],
+          },
+        },
+        "6c": {
+          title: "Multivariate Testing",
+          status: "Unlock Later 🔒",
+          statusColor: "#C0392B",
+          items: [
+            "How multivariate testing differs from A/B",
+            "When you need multivariate vs A/B",
+            "Setting up multivariate tests",
+            "Analysing results across multiple variables",
+            "Applying learnings to redesigns",
+          ],
+          unlock:
+            "Focus here only after securing your first retainer client and having consistent traffic data to test against.",
+          resources: {
+            searches: [
+              "multivariate testing ecommerce",
+              "multivariate vs AB testing",
+              "advanced conversion testing",
+            ],
+            creators: ["ConversionXL"],
+            tools: ["VWO — testing platform", "Optimizely"],
+          },
+        },
+        "6d": {
+          title: "Google Analytics 4 Basics",
+          status: "Awareness Now",
+          statusColor: "#7B5EA7",
+          items: [
+            "Navigating the GA4 dashboard",
+            "Setting up GA4 on a Shopify store",
+            "Reading acquisition and behaviour reports",
+            "Conversion events and goals in GA4",
+            "Connecting GA4 data to CRO decisions",
+          ],
+          resources: {
+            searches: [
+              "Google Analytics 4 beginner ecommerce",
+              "GA4 Shopify setup tutorial",
+              "how to read GA4 reports",
+            ],
+            creators: ["Analytics Mania — YouTube", "Shopify Academy"],
+            tools: ["Google Analytics 4 — free", "GA4 Demo Account — practice data"],
+          },
+        },
+        "6e": {
+          title: "Shopify CRO Apps Overview",
+          status: "Awareness Now",
+          statusColor: "#7B5EA7",
+          items: [
+            "What CRO apps do on Shopify",
+            "Review apps — Judge.me, Loox, Yotpo",
+            "Upsell and cross-sell apps",
+            "Trust badge and guarantee apps",
+            "When to recommend an app vs a design fix",
+          ],
+          resources: {
+            searches: [
+              "best Shopify CRO apps 2025",
+              "Shopify review apps comparison",
+              "conversion apps Shopify store",
+            ],
+            creators: ["Shopify Academy", "Shopify YouTube"],
+            tools: [
+              "Shopify App Store — CRO category",
+              "Judge.me — reviews app",
+              "Loox — photo reviews",
+            ],
+          },
+        },
+        ka: {
+          title: "Conversion Metrics",
+          status: "Reference",
+          statusColor: "#B8860B",
+          keywords: [
+            {term: "Conversion Rate", def: "Percentage of visitors who complete a desired action"},
+            {
+              term: "Bounce Rate",
+              def: "Percentage of visitors who leave after viewing only one page",
+            },
+            {term: "Exit Rate", def: "Percentage of visitors who leave from a specific page"},
+            {term: "Session Duration", def: "How long a visitor stays on a site"},
+            {term: "Scroll Depth", def: "How far down a page visitors scroll"},
+            {
+              term: "Click Through Rate (CTR)",
+              def: "Percentage of people who click a specific element",
+            },
+          ],
+        },
+        kb: {
+          title: "Funnel Terms",
+          status: "Reference",
+          statusColor: "#B8860B",
+          keywords: [
+            {term: "TOFU", def: "Top of Funnel — awareness stage, cold traffic"},
+            {term: "MOFU", def: "Middle of Funnel — consideration stage, warm traffic"},
+            {term: "BOFU", def: "Bottom of Funnel — decision stage, hot traffic"},
+            {term: "Drop Off Point", def: "Where visitors leave the funnel"},
+            {term: "Funnel Leakage", def: "Traffic lost between funnel stages"},
+            {term: "Average Order Value (AOV)", def: "Average amount spent per transaction"},
+          ],
+        },
+        kc: {
+          title: "CRO Terms",
+          status: "Reference",
+          statusColor: "#B8860B",
+          keywords: [
+            {term: "Conversion Brief", def: "Strategic document written before any page is built"},
+            {term: "Conversion Leak", def: "Specific point on a page where visitors abandon"},
+            {term: "Heatmap", def: "Visual map showing where visitors click and scroll"},
+            {term: "Session Recording", def: "Video playback of how a real visitor used a page"},
+            {
+              term: "A/B Test",
+              def: "Comparing two versions of a page to see which converts better",
+            },
+            {
+              term: "Statistical Significance",
+              def: "When test results are reliable enough to act on",
+            },
+            {
+              term: "Hypothesis",
+              def: "Your educated guess about what change will improve conversion",
+            },
+          ],
+        },
+        kd: {
+          title: "Trust & Persuasion Terms",
+          status: "Reference",
+          statusColor: "#B8860B",
+          keywords: [
+            {term: "Trust Signal", def: "Any element that builds credibility with a visitor"},
+            {
+              term: "Social Proof",
+              def: "Evidence that other people have bought and been satisfied",
+            },
+            {term: "Risk Reversal", def: "Guarantees or policies that remove fear of buying"},
+            {term: "Objection", def: "A reason a visitor has not yet decided to buy"},
+            {term: "Above the Fold", def: "The portion of a page visible without scrolling"},
+            {term: "Value Proposition", def: "The single clearest reason to choose this brand"},
+          ],
+        },
+        ke: {
+          title: "Design & UX Terms",
+          status: "Reference",
+          statusColor: "#B8860B",
+          keywords: [
+            {term: "CTA", def: "Call to Action — the button or link asking for a specific action"},
+            {term: "UX", def: "User Experience — how a visitor feels moving through a website"},
+            {term: "UI", def: "User Interface — the visual elements a visitor interacts with"},
+            {term: "Friction", def: "Anything that makes it harder for a visitor to take action"},
+            {term: "Cognitive Load", def: "The mental effort required to process a page"},
+            {
+              term: "Microcopy",
+              def: "Small pieces of text like button labels and form instructions",
+            },
+          ],
+        },
+        kf: {
+          title: "Analytics Terms",
+          status: "Reference",
+          statusColor: "#B8860B",
+          keywords: [
+            {term: "Baseline", def: "The starting metric before any changes are made"},
+            {term: "KPI", def: "Key Performance Indicator — the metric you are optimising for"},
+            {term: "Traffic Source", def: "Where visitors came from before arriving at the site"},
+            {
+              term: "Organic Traffic",
+              def: "Visitors arriving from search engines without paid ads",
+            },
+            {term: "Paid Traffic", def: "Visitors arriving from paid advertising campaigns"},
+            {
+              term: "ROI",
+              def: "Return on Investment — financial return relative to what was spent",
+            },
+          ],
+        },
+      };
+
+      const branchAngles = {b1: -120, b2: -51, b3: 0, b4: 60, b5: 128, b6: 171, bk: -171};
+      const BRANCH_R = 320;
+      const SUB_R = 185;
+      const subConfig = {
+        b1: {subs: ["s1a", "s1b", "s1c", "s1d", "s1e"], spread: 32},
+        b2: {subs: ["s2a", "s2b", "s2c", "s2d", "s2e"], spread: 30},
+        b3: {subs: ["s3a", "s3b", "s3c", "s3d", "s3e"], spread: 30},
+        b4: {subs: ["s4a", "s4b", "s4c", "s4d", "s4e"], spread: 30},
+        b5: {subs: ["s5a", "s5b", "s5c", "s5d", "s5e"], spread: 30},
+        b6: {subs: ["s6a", "s6b", "s6c", "s6d", "s6e"], spread: 30},
+        bk: {subs: ["ska", "skb", "skc", "skd", "ske", "skf"], spread: 28},
+      };
+      const branchColors = {
+        b1: "#5B8A6F",
+        b2: "#5B8A6F",
+        b3: "#5B8A6F",
+        b4: "#5B8A6F",
+        b5: "#7B5EA7",
+        b6: "#7B5EA7",
+        bk: "#B8860B",
+      };
+
+      function toRad(d) {
+        return (d * Math.PI) / 180;
+      }
+
+      function positionNodes() {
+        const c = document.getElementById("mapContainer");
+        const W = c.offsetWidth,
+          H = c.offsetHeight;
+        const cx = W / 2,
+          cy = H / 2;
+        const trunk = document.getElementById("trunk");
+        trunk.style.left = cx - 95 + "px";
+        trunk.style.top = cy - 95 + "px";
+        Object.entries(branchAngles).forEach(([id, angle]) => {
+          const el = document.getElementById(id);
+          if (!el) return;
+          const rad = toRad(angle);
+          const bx = cx + BRANCH_R * Math.cos(rad),
+            by = cy + BRANCH_R * Math.sin(rad);
+          el.style.left = bx - el.offsetWidth / 2 + "px";
+          el.style.top = by - el.offsetHeight / 2 + "px";
+          el.dataset.cx = bx;
+          el.dataset.cy = by;
+        });
+        Object.entries(subConfig).forEach(([bid, cfg]) => {
+          const bAngle = branchAngles[bid];
+          const bEl = document.getElementById(bid);
+          if (!bEl) return;
+          const bcx = parseFloat(bEl.dataset.cx),
+            bcy = parseFloat(bEl.dataset.cy);
+          const n = cfg.subs.length,
+            half = ((n - 1) / 2) * cfg.spread;
+          cfg.subs.forEach((sid, i) => {
+            const el = document.getElementById(sid);
+            if (!el) return;
+            const subAngle = bAngle + (-half + i * cfg.spread);
+            const rad = toRad(subAngle);
+            const sx = bcx + SUB_R * Math.cos(rad),
+              sy = bcy + SUB_R * Math.sin(rad);
+            el.style.left = sx - el.offsetWidth / 2 + "px";
+            el.style.top = sy - el.offsetHeight / 2 + "px";
+            el.dataset.cx = sx;
+            el.dataset.cy = sy;
+          });
+        });
+        drawLines();
+      }
+
+      function drawLines() {
+        const svg = document.getElementById("svgLines");
+        svg.innerHTML = "";
+        const c = document.getElementById("mapContainer");
+        const W = c.offsetWidth,
+          H = c.offsetHeight;
+        svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+        const cx = W / 2,
+          cy = H / 2;
+        Object.keys(branchAngles).forEach((bid) => {
+          const bEl = document.getElementById(bid);
+          if (!bEl) return;
+          const bcx = parseFloat(bEl.dataset.cx),
+            bcy = parseFloat(bEl.dataset.cy);
+          const col = branchColors[bid];
+          const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+          const mx = (cx + bcx) / 2;
+          path.setAttribute("d", `M ${cx} ${cy} Q ${mx} ${cy} ${bcx} ${bcy}`);
+          path.setAttribute("stroke", col);
+          path.setAttribute("stroke-width", "2.5");
+          path.setAttribute("fill", "none");
+          path.setAttribute("opacity", "0.5");
+          svg.appendChild(path);
+        });
+        Object.entries(subConfig).forEach(([bid, cfg]) => {
+          const bEl = document.getElementById(bid);
+          if (!bEl) return;
+          const bcx = parseFloat(bEl.dataset.cx),
+            bcy = parseFloat(bEl.dataset.cy);
+          const col = branchColors[bid];
+          cfg.subs.forEach((sid) => {
+            const sEl = document.getElementById(sid);
+            if (!sEl) return;
+            const scx = parseFloat(sEl.dataset.cx),
+              scy = parseFloat(sEl.dataset.cy);
+            const isRed = sEl.querySelector(".s-red");
+            const lineCol = isRed ? "#C0392B" : col;
+            const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
+            line.setAttribute("x1", bcx);
+            line.setAttribute("y1", bcy);
+            line.setAttribute("x2", scx);
+            line.setAttribute("y2", scy);
+            line.setAttribute("stroke", lineCol);
+            line.setAttribute("stroke-width", "1.5");
+            line.setAttribute("opacity", "0.4");
+            if (isRed) line.setAttribute("stroke-dasharray", "5,4");
+            svg.appendChild(line);
+          });
+        });
+      }
+
+      function openPanel(html) {
+        document.getElementById("panelContent").innerHTML = html;
+        document.getElementById("detailPanel").classList.add("open");
+        document.querySelectorAll("#detailPanel .check-item").forEach((item) => {
+          item.addEventListener("click", () => {
+            item.classList.toggle("done");
+            item.querySelector(".check-box").textContent = item.classList.contains("done")
+              ? "✓"
+              : "";
+            updateProgress();
+          });
+        });
+      }
+
+      function closePanel() {
+        document.getElementById("detailPanel").classList.remove("open");
+      }
+
+      function buildBranchPanel(id) {
+        const d = BRANCH_DATA[id];
+        if (!d) return;
+        openPanel(
+          `<div class="panel-tag">${d.tag}</div><div class="panel-title">${d.title}</div><div class="panel-desc">${d.desc}</div><div class="panel-section-title">Sub Topics</div><p style="font-size:12px;color:#aaa;line-height:1.6;">Click any sub-branch node on the map to explore its checklist and resources.</p>`,
+        );
+      }
+
+      function buildSubPanel(id) {
+        const d = SUB_DATA[id];
+        if (!d) return;
+        if (d.keywords) {
+          let html = `<div class="panel-tag">Keywords</div><div class="panel-title">${d.title}</div><div class="panel-desc">Tap any term to learn its definition. Memorise these before working with clients.</div><div class="keyword-section">`;
+          d.keywords.forEach((k) => {
+            html += `<div class="keyword-item"><div class="keyword-term">${k.term}</div><div class="keyword-def">${k.def}</div></div>`;
+          });
+          html += "</div>";
+          openPanel(html);
+          return;
+        }
+        let html = `<div class="panel-tag">Sub Topic</div><div class="panel-title">${d.title}</div><div style="color:${d.statusColor};font-weight:600;font-size:11px;margin-bottom:14px;">${d.status}</div><div class="panel-section-title">Topics to Learn</div><ul class="checklist">${d.items.map((i) => `<li class="check-item"><div class="check-box"></div><span class="check-label">${i}</span></li>`).join("")}</ul>`;
+        if (d.unlock) html += `<div class="unlock-box">🔒 ${d.unlock}</div>`;
+        if (d.resources) {
+          html += `<div class="panel-section-title">Resources</div>`;
+          if (d.resources.searches)
+            html += `<div class="resource-card"><div class="resource-card-label">YouTube Search Terms</div><div class="resource-card-content"><ul>${d.resources.searches.map((s) => `<li>${s}</li>`).join("")}</ul></div></div>`;
+          if (d.resources.creators)
+            html += `<div class="resource-card"><div class="resource-card-label">Creators to Prioritise</div><div class="resource-card-content"><ul>${d.resources.creators.map((c) => `<li>${c}</li>`).join("")}</ul></div></div>`;
+          if (d.resources.tools)
+            html += `<div class="resource-card"><div class="resource-card-label">Tools & Resources</div><div class="resource-card-content"><ul>${d.resources.tools.map((t) => `<li>${t}</li>`).join("")}</ul></div></div>`;
+        }
+        openPanel(html);
+      }
+
+      document.querySelectorAll(".branch-node").forEach((el) => {
+        el.addEventListener("click", () => buildBranchPanel(el.dataset.branch));
+      });
+      document.querySelectorAll(".sub-node").forEach((el) => {
+        el.addEventListener("click", (e) => {
+          e.stopPropagation();
+          buildSubPanel(el.dataset.sub);
+        });
+      });
+
+      function updateProgress() {
+        const all = document.querySelectorAll("#detailPanel .check-item").length;
+        const done = document.querySelectorAll("#detailPanel .check-item.done").length;
+        const pct = all > 0 ? Math.round((done / all) * 100) : 0;
+        document.getElementById("progFill").style.width = pct + "%";
+        document.getElementById("progPct").textContent = pct + "%";
+      }
+
+      window.addEventListener("load", () => {
+        setTimeout(positionNodes, 100);
+      });
+      window.addEventListener("resize", positionNodes);
+    </script>
+  </body>
+</html>
